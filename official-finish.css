@@ -183,3 +183,12 @@
 button .ph-duotone,.icon-button .ph-duotone{font-size:1.15em;}
 
 .brand-icon .comfort-brand-mark{width:58px;height:58px;object-fit:contain;}
+
+
+/* Marca ComfortStudy: proporção natural e sem fundo no cabeçalho */
+.sidebar .logo .comfort-brand-mark,.logo .comfort-brand-mark{
+  width:34px;height:34px;object-fit:contain;background:transparent;
+  filter:drop-shadow(0 3px 8px rgba(34,211,238,.20));
+}
+.dashboard-decoration .comfort-brand-mark{max-width:100%;height:auto;object-fit:contain;opacity:.10}
+.comfort-about-mark .comfort-brand-mark{width:60px;height:60px;object-fit:contain}

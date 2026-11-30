@@ -54,3 +54,32 @@ body:before{
  .login-card,.card{padding:25px 21px!important;border-radius:20px!important}
  .brand-header{margin-bottom:21px}
 }
+
+
+/* ComfortStudy — marca transparente, compacta e consistente nas telas de acesso */
+.brand-icon{
+  width:92px!important;height:92px!important;min-width:0!important;
+  margin:0 auto 8px!important;padding:0!important;
+  display:grid!important;place-items:center!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;
+}
+.brand-icon .comfort-brand-mark{
+  display:block;width:100%!important;height:100%!important;
+  max-width:92px;max-height:92px;object-fit:contain;
+  filter:drop-shadow(0 5px 12px rgba(24,115,255,.20));
+}
+.brand .icon,.card > .icon{
+  width:76px!important;height:76px!important;margin:0 auto 12px!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;font-size:0!important;
+}
+.brand .icon .comfort-brand-mark,.card > .icon .comfort-brand-mark{
+  display:block;width:100%!important;height:100%!important;object-fit:contain;
+  filter:drop-shadow(0 5px 12px rgba(24,115,255,.20));
+}
+@media(max-width:520px){
+  .brand-icon{width:82px!important;height:82px!important;margin-bottom:7px!important}
+  .brand-icon .comfort-brand-mark{max-width:82px;max-height:82px}
+}
