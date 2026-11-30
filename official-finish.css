@@ -1,0 +1,174 @@
+/* ComfortStudy — acabamento oficial: superfícies, contraste e responsividade.
+   Esta camada fica por último para unificar componentes sem alterar a lógica do app. */
+:root {
+  color-scheme: light;
+  --cs-radius: 16px;
+  --cs-focus: 0 0 0 3px rgba(59,130,246,.22);
+}
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --cs-bg: #0b1220;
+  --cs-surface: #131e30;
+  --cs-surface-2: #19263a;
+  --cs-surface-3: #202f46;
+  --cs-border: #2b3b53;
+  --cs-text: #edf3fc;
+  --cs-muted: #a8b6ca;
+  --cs-input: #101b2c;
+}
+:root[data-mode="dark"] html,
+:root[data-mode="dark"] body { background: var(--cs-bg) !important; color: var(--cs-text) !important; }
+:root[data-mode="dark"] .content,
+:root[data-mode="dark"] .main-content,
+:root[data-mode="dark"] .page-content,
+:root[data-mode="dark"] .page-section,
+:root[data-mode="dark"] .page-container,
+:root[data-mode="dark"] .content-area { background-color: transparent !important; color: var(--cs-text) !important; }
+:root[data-mode="dark"] .sidebar,
+:root[data-mode="dark"] .topbar,
+:root[data-mode="dark"] .mobile-more-menu,
+:root[data-mode="dark"] .mobile-more-backdrop { background-color: var(--cs-surface) !important; color: var(--cs-text) !important; border-color: var(--cs-border) !important; }
+:root[data-mode="dark"] .card,
+:root[data-mode="dark"] [class*="-card"],
+:root[data-mode="dark"] [class*="-panel"],
+:root[data-mode="dark"] .modal-content,
+:root[data-mode="dark"] .modal-box,
+:root[data-mode="dark"] .dropdown-menu,
+:root[data-mode="dark"] .popover,
+:root[data-mode="dark"] .calendar-day,
+:root[data-mode="dark"] .calendar-cell,
+:root[data-mode="dark"] .task-item,
+:root[data-mode="dark"] .exam-item,
+:root[data-mode="dark"] .notice-item,
+:root[data-mode="dark"] .event-card,
+:root[data-mode="dark"] .flashcard,
+:root[data-mode="dark"] .quiz-card,
+:root[data-mode="dark"] .plan-card {
+  background-color: var(--cs-surface) !important;
+  color: var(--cs-text) !important;
+  border-color: var(--cs-border) !important;
+}
+:root[data-mode="dark"] .card [class*="-card"],
+:root[data-mode="dark"] .card [class*="-panel"],
+:root[data-mode="dark"] .modal-content [class*="-card"] { background-color: var(--cs-surface-2) !important; }
+:root[data-mode="dark"] h1,
+:root[data-mode="dark"] h2,
+:root[data-mode="dark"] h3,
+:root[data-mode="dark"] h4,
+:root[data-mode="dark"] h5,
+:root[data-mode="dark"] strong,
+:root[data-mode="dark"] b,
+:root[data-mode="dark"] .title,
+:root[data-mode="dark"] .card-title { color: var(--cs-text) !important; }
+:root[data-mode="dark"] p,
+:root[data-mode="dark"] label,
+:root[data-mode="dark"] small,
+:root[data-mode="dark"] .muted,
+:root[data-mode="dark"] .description,
+:root[data-mode="dark"] .subtitle { color: var(--cs-muted); }
+:root[data-mode="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+:root[data-mode="dark"] select,
+:root[data-mode="dark"] textarea,
+:root[data-mode="dark"] .search-input {
+  background: var(--cs-input) !important; color: var(--cs-text) !important;
+  border-color: var(--cs-border) !important; accent-color: #60a5fa;
+}
+:root[data-mode="dark"] input::placeholder,
+:root[data-mode="dark"] textarea::placeholder { color: #8292aa !important; opacity: 1; }
+:root[data-mode="dark"] option { background: var(--cs-surface); color: var(--cs-text); }
+:root[data-mode="dark"] table,
+:root[data-mode="dark"] thead,
+:root[data-mode="dark"] tbody,
+:root[data-mode="dark"] tr,
+:root[data-mode="dark"] th,
+:root[data-mode="dark"] td { background-color: transparent !important; color: var(--cs-text); border-color: var(--cs-border) !important; }
+:root[data-mode="dark"] th { background: var(--cs-surface-2) !important; }
+:root[data-mode="dark"] hr,
+:root[data-mode="dark"] fieldset { border-color: var(--cs-border) !important; }
+:root[data-mode="dark"] .empty-state,
+:root[data-mode="dark"] .empty-message,
+:root[data-mode="dark"] .feature-empty,
+:root[data-mode="dark"] .today-columns > div,
+:root[data-mode="dark"] .feature-list,
+:root[data-mode="dark"] .task-list > *,
+:root[data-mode="dark"] .full-task-list > *,
+:root[data-mode="dark"] .notice-list > * { background: var(--cs-surface-2) !important; color: var(--cs-muted) !important; border-color: var(--cs-border) !important; }
+:root[data-mode="dark"] .btn-secondary,
+:root[data-mode="dark"] button:not(.btn-primary):not(.quick-action-primary):not(.cs-danger-action) { border-color: var(--cs-border); }
+:root[data-mode="dark"] .comfort-toast { background: var(--cs-surface-2) !important; color: var(--cs-text) !important; border-color: var(--cs-border) !important; }
+:root[data-mode="dark"] .comfort-toast-undo { background: var(--cs-surface-3) !important; color: #b9d7ff !important; }
+:root[data-mode="dark"] .subject-delete-button,
+:root[data-mode="dark"] .notice-delete-button { background: var(--cs-surface-2) !important; color: var(--cs-muted) !important; border-color: var(--cs-border) !important; }
+:root[data-mode="dark"] [style*="background: white" i],
+:root[data-mode="dark"] [style*="background:white" i],
+:root[data-mode="dark"] [style*="background: #fff" i],
+:root[data-mode="dark"] [style*="background:#fff" i],
+:root[data-mode="dark"] [style*="background-color: white" i],
+:root[data-mode="dark"] [style*="background-color:#fff" i],
+:root[data-mode="dark"] [style*="background-color: #fff" i] {
+  background: var(--cs-surface-2) !important; color: var(--cs-text) !important; border-color: var(--cs-border) !important;
+}
+:root[data-mode="dark"] a:not(.btn-primary):not(.btn-secondary) { color: #91bdff; }
+:root[data-mode="dark"] ::selection { background: #315b91; color: white; }
+:root[data-mode="dark"] :focus-visible { outline: 2px solid #70aaff; outline-offset: 2px; }
+
+/* Layout desktop: limites previsíveis e conteúdo sem estourar a viewport. */
+*, *::before, *::after { box-sizing: border-box; }
+.content { min-width: 0; }
+.content img, .content video, .content canvas, .content svg { max-width: 100%; }
+.content input, .content select, .content textarea { max-width: 100%; }
+
+/* Celular e tablet: navegação inferior, leitura confortável e componentes fluidos. */
+@media (max-width: 800px) {
+  html, body { width: 100%; max-width: 100%; overflow-x: clip; }
+  body { min-width: 320px; }
+  .content { min-width: 0 !important; width: 100% !important; }
+  .page-section, .section, .dashboard-grid, .stats-grid, .features-grid,
+  .subjects-grid, .cards-grid, .performance-grid, .settings-grid { min-width: 0; }
+  .dashboard-grid, .stats-grid, .features-grid, .subjects-grid, .cards-grid,
+  .performance-grid, .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .card, .feature-card, .info-card, .tasks-section, .calendar-card,
+  .timer-card, .performance-section, .subject-card, .profile-card,
+  .dashboard-welcome-panel { min-width: 0 !important; max-width: 100% !important; }
+  .card, .feature-card, .info-card, .tasks-section, .calendar-card,
+  .timer-card, .performance-section, .subject-card { overflow-wrap: anywhere; }
+  .page-header { gap: 12px; flex-wrap: wrap; }
+  .page-header h2 { font-size: clamp(20px, 5vw, 26px); }
+  .section-header { gap: 10px; flex-wrap: wrap; }
+  .table-wrap, .table-responsive, .data-table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { min-width: 520px; }
+  .modal, .modal-overlay { padding: 12px !important; }
+  .modal-content, .modal-box { width: min(100%, 560px) !important; max-width: 100% !important; max-height: calc(100dvh - 24px) !important; overflow-y: auto !important; }
+  .modal-form, .form-grid, .profile-form-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .modal-content input, .modal-content select, .modal-content textarea,
+  .modal-form input, .modal-form select, .modal-form textarea { width: 100%; min-width: 0; font-size: 16px; }
+  button, .btn-primary, .btn-secondary, .small-button { touch-action: manipulation; }
+  .dashboard-welcome-panel { border-radius: 20px; }
+  .calendar-grid, .calendar-days { min-width: 0; }
+  .calendar-days > *, .calendar-grid > * { min-width: 0; }
+  .topbar { padding-top: max(4px, env(safe-area-inset-top)); }
+}
+@media (max-width: 520px) {
+  .dashboard-grid, .stats-grid, .features-grid, .subjects-grid, .cards-grid,
+  .performance-grid, .settings-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .content { padding-left: 12px !important; padding-right: 12px !important; }
+  .dashboard-quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .dashboard-quick-actions button { min-height: 44px; padding: 10px 8px; font-size: 13px; }
+  .feature-card, .info-card, .tasks-section, .calendar-card, .timer-card { padding: 16px !important; }
+  .page-header { align-items: flex-start; }
+  .page-header > :last-child { max-width: 100%; }
+  .topbar .top-actions { gap: 5px !important; }
+  .topbar .top-actions button { min-width: 38px; min-height: 38px; }
+  .mobile-more-menu { max-height: min(70dvh, 560px); overflow-y: auto; }
+  .mobile-more-menu a { min-height: 46px; }
+}
+@media (max-width: 360px) {
+  .content { padding-left: 10px !important; padding-right: 10px !important; }
+  .sidebar .menu { gap: 1px !important; }
+  .sidebar .menu > a, .sidebar .menu > .mobile-more-button { min-height: 50px !important; }
+  .sidebar .menu > a span, .sidebar .menu > .mobile-more-button span { font-size: 8px !important; }
+  .dashboard-quick-actions { grid-template-columns: minmax(0, 1fr) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
