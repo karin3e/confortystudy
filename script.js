@@ -1156,7 +1156,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             '<span class="task-title">' + escapeHTML(task.name) + '</span>' +
             '<span class="task-date">' + formatDate(task.date) + '</span>';
         if (task.recurrence) html += '<span class="task-recurrence">' + (task.recurrence === "daily" ? "Diária" : "Semanal") + '</span>';
-        if (showDelete) html += '<button type="button" class="small-button" onclick="deleteTask(' + Number(task.id) + ')" title="Excluir tarefa"><i class="ph ph-trash" aria-hidden="true"></i></button>';
+        if (showDelete) html += '<button type="button" class="small-button" onclick="deleteTask(' + Number(task.id) + ')" title="Excluir tarefa"><i class="ph-duotone ph-trash" aria-hidden="true"></i></button>';
         if (hasDetails) {
             html += '<div class="task-extra"><details data-task-id="' + Number(task.id) + '"><summary>Instruções, checklist e anexos</summary>' +
                 (task.description ? '<p>' + escapeHTML(task.description) + '</p>' : "");
@@ -1167,7 +1167,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
             if (taskFiles.length) {
                 html += '<div class="task-files">' + taskFiles.map(file =>
-                    safeAttachmentDataUrl(file.dataUrl || file.storageUrl) ? '<a href="' + escapeHTML(safeAttachmentDataUrl(file.dataUrl || file.storageUrl)) + '" download="' + escapeHTML(file.name) + '" target="_blank" rel="noopener"><i class="ph ph-paperclip" aria-hidden="true"></i> ' + escapeHTML(file.name) + '</a>' : ''
+                    safeAttachmentDataUrl(file.dataUrl || file.storageUrl) ? '<a href="' + escapeHTML(safeAttachmentDataUrl(file.dataUrl || file.storageUrl)) + '" download="' + escapeHTML(file.name) + '" target="_blank" rel="noopener"><i class="ph-duotone ph-paperclip" aria-hidden="true"></i> ' + escapeHTML(file.name) + '</a>' : ''
                 ).join("") + '</div>';
             }
             if (task.recurrence) html += '<p>Esta tarefa se repete ' + (task.recurrence === "daily" ? "diariamente" : "semanalmente") + ' quando for concluída.</p>';
@@ -1287,7 +1287,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             list.innerHTML =
                 emptyMessage(
-                    '<i class="ph ph-check-square" aria-hidden="true"></i>',
+                    '<i class="ph-duotone ph-check-square" aria-hidden="true"></i>',
                     "Nenhuma tarefa encontrada",
                     search
                         ? "Tente pesquisar outro termo."
@@ -1935,8 +1935,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                     ${
                         exam.completed
-                            ? '<i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>'
-                            : '<i class="ph ph-check" aria-hidden="true"></i>'
+                            ? '<i class="ph-duotone ph-arrow-counter-clockwise" aria-hidden="true"></i>'
+                            : '<i class="ph-duotone ph-check" aria-hidden="true"></i>'
                     }
 
                 </button>
@@ -1951,7 +1951,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                                 onclick="deleteExam(${Number(exam.id)})"
                                 title="Excluir prova">
 
-                                <i class="ph ph-trash" aria-hidden="true"></i>
+                                <i class="ph-duotone ph-trash" aria-hidden="true"></i>
 
                             </button>
                         `
@@ -1989,7 +1989,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             list.innerHTML =
                 emptyMessage(
-                    '<i class="ph ph-exam" aria-hidden="true"></i>',
+                    '<i class="ph-duotone ph-exam" aria-hidden="true"></i>',
                     "Nenhuma prova cadastrada",
                     "Adicione uma prova para começar."
                 );
@@ -2161,7 +2161,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                                 </div>
 
 
-                                ${subject.className === "custom" ? `<button type="button" class="subject-delete-button" data-delete-custom-subject="${escapeHTML(subject.name)}" aria-label="Excluir matéria ${escapeHTML(subject.name)}" title="Excluir matéria"><i class="ph ph-trash" aria-hidden="true"></i></button>` : ""}
+                                ${subject.className === "custom" ? `<button type="button" class="subject-delete-button" data-delete-custom-subject="${escapeHTML(subject.name)}" aria-label="Excluir matéria ${escapeHTML(subject.name)}" title="Excluir matéria"><i class="ph-duotone ph-trash" aria-hidden="true"></i></button>` : ""}
                                 <h3>
 
                                     ${escapeHTML(
@@ -2229,7 +2229,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const linkedNotes = getContentsForSubject(subject.name).length;
         openModal("Excluir matéria", `
             <div class="cs-mini-dialog">
-                <div class="cs-mini-dialog-icon danger"><i class="ph ph-trash" aria-hidden="true"></i></div>
+                <div class="cs-mini-dialog-icon danger"><i class="ph-duotone ph-trash" aria-hidden="true"></i></div>
                 <h3>Excluir ${escapeHTML(subject.name)}?</h3>
                 <p>Esta matéria será retirada da sua lista. Seus registros continuarão salvos.</p>
                 <div class="cs-linked-summary">
@@ -2237,7 +2237,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 </div>
                 <div class="cs-mini-actions">
                     <button type="button" class="btn-secondary" id="cancelDeleteSubject">Cancelar</button>
-                    <button type="button" class="btn-primary cs-danger-action" id="confirmDeleteSubject"><i class="ph ph-trash"></i> Excluir matéria</button>
+                    <button type="button" class="btn-primary cs-danger-action" id="confirmDeleteSubject"><i class="ph-duotone ph-trash"></i> Excluir matéria</button>
                 </div>
             </div>`);
         const modalContent = document.querySelector("#modal .modal-content");
@@ -2265,14 +2265,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.promptAddSubject = function () {
         openModal("Adicionar matéria", `
             <form id="addCustomSubjectForm" class="cs-mini-dialog">
-                <div class="cs-mini-dialog-icon"><i class="ph ph-book-open" aria-hidden="true"></i></div>
+                <div class="cs-mini-dialog-icon"><i class="ph-duotone ph-book-open" aria-hidden="true"></i></div>
                 <h3>Uma nova matéria</h3>
                 <p>Adicione uma matéria para organizar seus estudos.</p>
                 <label for="customSubjectName">Nome da matéria</label>
                 <input id="customSubjectName" name="name" type="text" maxlength="50" placeholder="Ex.: Filosofia" autocomplete="off" required>
                 <div class="cs-mini-actions">
                     <button type="button" class="btn-secondary" id="cancelAddSubject">Cancelar</button>
-                    <button type="submit" class="btn-primary"><i class="ph ph-plus"></i> Adicionar</button>
+                    <button type="submit" class="btn-primary"><i class="ph-duotone ph-plus"></i> Adicionar</button>
                 </div>
             </form>`);
         const modalContent = document.querySelector("#modal .modal-content");
@@ -2442,7 +2442,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         ">
 
                         <h4>
-                            <i class="ph ph-notebook" aria-hidden="true"></i> Conteúdos
+                            <i class="ph-duotone ph-notebook" aria-hidden="true"></i> Conteúdos
                         </h4>
 
                         ${contents.length ? '<label for="subjectContentSearch" class="subject-search-label">Buscar anotações</label><input type="search" id="subjectContentSearch" class="subject-content-search" placeholder="Pesquise por tópico, título ou texto">' : ''}
@@ -2472,18 +2472,18 @@ document.addEventListener("DOMContentLoaded", async () => {
                                                 ">
 
                                                 <div style="flex:1;min-width:0">
-                                                    <div class="subject-note-heading"><strong>${content.important ? '<i class="ph ph-star" aria-hidden="true"></i> ' : '<i class="ph ph-book-open-text" aria-hidden="true"></i> '}${escapeHTML(content.title || content.text || 'Anotação')}</strong><span class="subject-note-date">${content.updatedAt ? new Date(content.updatedAt).toLocaleDateString('pt-BR') : ''}</span></div>
+                                                    <div class="subject-note-heading"><strong>${content.important ? '<i class="ph-duotone ph-star" aria-hidden="true"></i> ' : '<i class="ph-duotone ph-book-open-text" aria-hidden="true"></i> '}${escapeHTML(content.title || content.text || 'Anotação')}</strong><span class="subject-note-date">${content.updatedAt ? new Date(content.updatedAt).toLocaleDateString('pt-BR') : ''}</span></div>
                                                     ${content.topic ? `<small class="subject-note-topic">${escapeHTML(content.topic)}</small>` : ''}
                                                     <p class="subject-note-preview">${escapeHTML(content.text || '')}</p>
-                                                    ${(content.files || []).map(file => { const url = safeAttachmentDataUrl(file.dataUrl || file.storageUrl); if (!url) return ''; const image = /\.(png|jpe?g|webp|gif)(\?|$)/i.test(file.name || '') || /^data:image\//i.test(url); return `<div class="subject-attachment-chip">${image ? '<i class="ph ph-image"></i>' : '<i class="ph ph-file-pdf"></i>'}<a href="${escapeHTML(url)}" download="${escapeHTML(file.name)}" target="_blank" rel="noopener">${escapeHTML(file.name)}</a></div>`; }).join('')}
+                                                    ${(content.files || []).map(file => { const url = safeAttachmentDataUrl(file.dataUrl || file.storageUrl); if (!url) return ''; const image = /\.(png|jpe?g|webp|gif)(\?|$)/i.test(file.name || '') || /^data:image\//i.test(url); return `<div class="subject-attachment-chip">${image ? '<i class="ph-duotone ph-image"></i>' : '<i class="ph-duotone ph-file-pdf"></i>'}<a href="${escapeHTML(url)}" download="${escapeHTML(file.name)}" target="_blank" rel="noopener">${escapeHTML(file.name)}</a></div>`; }).join('')}
                                                     <div class="subject-note-actions">
                                                       <button type="button" class="small-button" data-subject-action="favorite" data-subject="${escapeHTML(subjectName)}" data-content-id="${Number(content.id)}" aria-label="${content.favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}"><i class="ph ${content.favorite ? 'ph-bookmark-simple-fill' : 'ph-bookmark-simple'}"></i> ${content.favorite ? 'Favorito' : 'Favoritar'}</button>
-                                                      <button type="button" class="small-button" data-subject-action="duplicate" data-subject="${escapeHTML(subjectName)}" data-content-id="${Number(content.id)}"><i class="ph ph-copy"></i> Duplicar</button>
-                                                      <button type="button" class="small-button" data-subject-action="edit" data-subject="${escapeHTML(subjectName)}" data-content-id="${Number(content.id)}"><i class="ph ph-pencil-simple"></i> Editar</button>
-                                                      <button type="button" class="small-button" data-subject-action="review" data-subject="${escapeHTML(subjectName)}" data-content-id="${Number(content.id)}"><i class="ph ph-brain"></i> Revisar</button>
+                                                      <button type="button" class="small-button" data-subject-action="duplicate" data-subject="${escapeHTML(subjectName)}" data-content-id="${Number(content.id)}"><i class="ph-duotone ph-copy"></i> Duplicar</button>
+                                                      <button type="button" class="small-button" data-subject-action="edit" data-subject="${escapeHTML(subjectName)}" data-content-id="${Number(content.id)}"><i class="ph-duotone ph-pencil-simple"></i> Editar</button>
+                                                      <button type="button" class="small-button" data-subject-action="review" data-subject="${escapeHTML(subjectName)}" data-content-id="${Number(content.id)}"><i class="ph-duotone ph-brain"></i> Revisar</button>
                                                     </div>
                                                 </div>
-                                                <button type="button" class="small-button" data-subject-action="delete" data-subject="${escapeHTML(subjectName)}" data-content-id="${Number(content.id)}" aria-label="Excluir conteúdo"><i class="ph ph-trash" aria-hidden="true"></i></button>
+                                                <button type="button" class="small-button" data-subject-action="delete" data-subject="${escapeHTML(subjectName)}" data-content-id="${Number(content.id)}" aria-label="Excluir conteúdo"><i class="ph-duotone ph-trash" aria-hidden="true"></i></button>
 
                                             </article>
                                         `
@@ -2500,7 +2500,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         ">
 
                         <p>
-                            <i class="ph ph-check-square" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-check-square" aria-hidden="true"></i>
                             ${
                                 tasks.length
                             }
@@ -2508,7 +2508,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         </p>
 
                         <p>
-                            <i class="ph ph-exam" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-exam" aria-hidden="true"></i>
                             ${
                                 exams.length
                             }
@@ -3630,7 +3630,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 content += `
                     <h4>
-                        <i class="ph ph-check-square" aria-hidden="true"></i> Tarefas
+                        <i class="ph-duotone ph-check-square" aria-hidden="true"></i> Tarefas
                     </h4>
                 `;
 
@@ -3683,7 +3683,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                             margin-top:20px;
                         ">
 
-                        <i class="ph ph-exam" aria-hidden="true"></i> Provas
+                        <i class="ph-duotone ph-exam" aria-hidden="true"></i> Provas
 
                     </h4>
                 `;
@@ -3950,19 +3950,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         const history = allNotices.filter(notice => notice && (notice.readAt || notice.seenAt));
         const renderNotice = notice => `
             <div class="notice" data-notice-id="${escapeHTML(String(notice.id))}" role="button" tabindex="0" aria-label="Aviso: ${escapeHTML(notice.title)}. Toque para marcar como lido.">
-                <i class="ph ph-bell" aria-hidden="true"></i>
+                <i class="ph-duotone ph-bell" aria-hidden="true"></i>
                 <div class="notice-copy">
                     <strong>${escapeHTML(notice.title || "Aviso")}</strong>
                     <p>${escapeHTML(notice.message || "")}</p>
                     <small>Toque para marcar como lido</small>
                 </div>
-                <button type="button" class="notice-delete-button" data-notice-delete="${escapeHTML(String(notice.id))}" aria-label="Excluir aviso" title="Excluir aviso"><i class="ph ph-trash" aria-hidden="true"></i></button>
+                <button type="button" class="notice-delete-button" data-notice-delete="${escapeHTML(String(notice.id))}" aria-label="Excluir aviso" title="Excluir aviso"><i class="ph-duotone ph-trash" aria-hidden="true"></i></button>
             </div>`;
         const renderReadNotice = notice => `
             <div class="notice is-read">
-                <i class="ph ph-check-circle" aria-hidden="true"></i>
+                <i class="ph-duotone ph-check-circle" aria-hidden="true"></i>
                 <div class="notice-copy"><strong>${escapeHTML(notice.title || "Aviso")}</strong><p>${escapeHTML(notice.message || "")}</p></div>
-                <button type="button" class="notice-delete-button" data-notice-delete="${escapeHTML(String(notice.id))}" aria-label="Excluir aviso" title="Excluir aviso"><i class="ph ph-trash" aria-hidden="true"></i></button>
+                <button type="button" class="notice-delete-button" data-notice-delete="${escapeHTML(String(notice.id))}" aria-label="Excluir aviso" title="Excluir aviso"><i class="ph-duotone ph-trash" aria-hidden="true"></i></button>
             </div>`;
 
 
@@ -3970,7 +3970,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             container.innerHTML = notices.length
                 ? notices.map(renderNotice).join("")
-                : emptyMessage('<i class="ph ph-bell" aria-hidden="true"></i>', "Tudo em dia", "Não há avisos novos para você.");
+                : emptyMessage('<i class="ph-duotone ph-bell" aria-hidden="true"></i>', "Tudo em dia", "Não há avisos novos para você.");
             if (history.length) {
                 container.insertAdjacentHTML("beforeend", '<details class="notice-history"><summary>Histórico (' + history.length + ')</summary><div class="notice-history-list">' + history.slice(0, 30).map(renderReadNotice).join("") + '</div></details>');
             }
@@ -3989,7 +3989,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 dashboardContainer.innerHTML =
                     emptyMessage(
-                        '<i class="ph ph-bell" aria-hidden="true"></i>',
+                        '<i class="ph-duotone ph-bell" aria-hidden="true"></i>',
                         "Nenhum aviso",
                         "Você não possui avisos no momento."
                     );
