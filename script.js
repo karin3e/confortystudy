@@ -80,13 +80,22 @@ document.addEventListener("DOMContentLoaded", async () => {
         const icon = document.createElement("i");
         icon.className = "ph " + (options.type === "error" ? "ph-warning-circle" : options.type === "info" ? "ph-info" : "ph-check-circle");
         icon.setAttribute("aria-hidden", "true");
-        const text = document.createElement("span"); text.textContent = message;
+        const text = document.createElement("span");
+        text.className = "comfort-toast-message";
+        text.textContent = message;
         toast.append(icon, text);
         if (options.undo) {
             const button = document.createElement("button"); button.type = "button"; button.className = "comfort-toast-undo"; button.textContent = "Desfazer";
             button.addEventListener("click", () => { options.undo(); toast.remove(); });
             toast.appendChild(button);
         }
+        const close = document.createElement("button");
+        close.type = "button";
+        close.className = "comfort-toast-close";
+        close.setAttribute("aria-label", "Fechar notificação");
+        close.innerHTML = '<i class="ph ph-x" aria-hidden="true"></i>';
+        close.addEventListener("click", () => toast.remove());
+        toast.appendChild(close);
         host.appendChild(toast);
         window.setTimeout(() => toast.remove(), options.undo ? 9000 : 3600);
     }

@@ -774,3 +774,11 @@ body{background:var(--cs-canvas);color:var(--cs-ink)}
 @media(prefers-reduced-motion:reduce){
  .menu a,.card,.subject-card,.dashboard-quick-actions button{transition:none!important}
 }
+
+
+/* ComfortStudy 13/12/2026 — alertas compactos com botão de fechar. */
+.comfort-toast-notice{display:flex;align-items:center;gap:10px;width:auto;max-width:min(390px,calc(100vw - 32px));box-sizing:border-box;padding:10px 11px;border-radius:13px;font-size:13px;line-height:1.4}
+.comfort-toast-notice-message{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
+.comfort-toast-notice .comfort-toast-close{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;padding:0;border:0;border-radius:9px;background:rgba(100,116,139,.10);color:inherit;cursor:pointer}
+.comfort-toast-notice .comfort-toast-close i{font-size:16px}
+@media(max-width:800px){.comfort-toast-notice{top:auto;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));max-width:min(360px,calc(100vw - 24px));padding:9px 10px;font-size:12px}}

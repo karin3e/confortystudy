@@ -378,6 +378,7 @@
     u.getIdTokenResult().then(result=>{
       const claims=result.claims||{};const allowed=claims.institutionAdmin===true||claims.role==="school_admin"||claims.role==="institution_admin";
       const link=$("institutionNav");if(link)link.hidden=!allowed;
+      const mobileLink=$("mobileInstitutionNav");if(mobileLink)mobileLink.hidden=!allowed;
       if(!allowed)return;
       const area=$("csInstitutionArea");if(area)area.innerHTML="<strong>Acesso autorizado.</strong><p>Permissões institucionais reconhecidas. Cadastre escolas, turmas e alunos somente após configurar as coleções administrativas e suas regras no Firestore.</p>";
     }).catch(()=>{});

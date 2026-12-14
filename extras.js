@@ -4,8 +4,9 @@
     let host=document.getElementById("comfortToastRegion");
     if(!host){host=document.createElement("div");host.id="comfortToastRegion";host.className="comfort-toast-region";host.setAttribute("aria-live","polite");document.body.appendChild(host);}
     const toast=document.createElement("div");toast.className="comfort-toast "+type;
-    const text=document.createElement("span");text.textContent=String(message||"");
-    toast.appendChild(text);host.appendChild(toast);window.setTimeout(()=>toast.remove(),4200);
+    const text=document.createElement("span");text.className="comfort-toast-message";text.textContent=String(message||"");
+    const close=document.createElement("button");close.type="button";close.className="comfort-toast-close";close.setAttribute("aria-label","Fechar notificação");close.innerHTML='<i class="ph ph-x" aria-hidden="true"></i>';close.addEventListener("click",()=>toast.remove());
+    toast.append(text,close);host.appendChild(toast);window.setTimeout(()=>toast.remove(),4200);
   };
   const DAY_NAMES = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
   const SAFE_EXPORT_EXCLUDE = new Set(["comfortAuthUser", "comfortSession", "comfortLegacyEmail", "comfortLegacyUid", "comfortSyncPendingKeys"]);

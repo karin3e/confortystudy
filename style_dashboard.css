@@ -2612,3 +2612,23 @@ body.modal-open { overflow: hidden; }
 .cs-mini-actions button{min-height:40px;border-radius:11px;padding:9px 14px}
 .cs-danger-action{background:#dc4545!important;border-color:#dc4545!important;color:#fff!important}
 @media(max-width:480px){#modal .modal-content.cs-compact-modal{padding:22px 18px 18px}.cs-mini-actions button{flex:1}}
+
+
+/* ComfortStudy 13/12/2026 — notificações compactas e acessíveis. */
+.comfort-toast-region{right:18px;bottom:18px;width:auto;max-width:min(380px,calc(100vw - 28px));gap:8px}
+.comfort-toast{width:auto;max-width:100%;box-sizing:border-box;gap:9px;padding:10px 11px;border-radius:13px;font-size:13px;line-height:1.35}
+.comfort-toast-message{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
+.comfort-toast-undo{margin-left:4px;padding:8px 10px;white-space:nowrap}
+.comfort-toast-close{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;padding:0;border:0;border-radius:9px;background:rgba(100,116,139,.10);color:inherit;cursor:pointer}
+.comfort-toast-close i{font-size:16px}
+.comfort-toast-close:focus-visible,.comfort-toast-undo:focus-visible{outline:2px solid var(--primary,#3b82f6);outline-offset:2px}
+@media(max-width:800px){.comfort-toast-region{left:auto;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));width:auto;max-width:min(360px,calc(100vw - 24px));align-items:flex-end}.comfort-toast{width:fit-content;max-width:100%;min-height:0;padding:9px 10px;gap:8px;font-size:12px;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.18)}.comfort-toast>i{font-size:18px}.comfort-toast-undo{padding:7px 9px;font-size:12px}.comfort-toast-close{width:28px;height:28px;flex-basis:28px}}
+
+/* Acabamento visual discreto 13/12/2026 — moderniza sem mudar a estrutura desktop. */
+.card,.dashboard-card,.feature-card,.info-card,.tasks-section,.calendar-card,.timer-card{border-radius:18px;transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease}
+.card,.dashboard-card,.feature-card,.info-card,.tasks-section,.calendar-card,.timer-card{border-color:color-mix(in srgb,var(--border,#dbe2ee) 82%,transparent)}
+button,.btn-primary,.btn-secondary,.quick-action-secondary{transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+input:not([type=checkbox]):not([type=radio]),select,textarea{border-radius:11px}
+input:not([type=checkbox]):not([type=radio]):focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border-color:var(--primary,#3b82f6);box-shadow:0 0 0 3px rgba(59,130,246,.13)}
+@media(hover:hover) and (pointer:fine){.card:hover,.dashboard-card:hover,.feature-card:hover,.info-card:hover{box-shadow:0 12px 28px rgba(20,35,70,.07)}}
+@media(prefers-reduced-motion:reduce){.card,.dashboard-card,.feature-card,.info-card,.tasks-section,.calendar-card,.timer-card,button,.btn-primary,.btn-secondary,.quick-action-secondary{transition:none!important}}

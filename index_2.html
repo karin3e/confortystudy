@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="visual-polish.css?v=20261124-1">
     <link rel="stylesheet" href="visual-system-v3.css?v=20261126-1">
     <link rel="stylesheet" href="futuristic-experience.css?v=20261126-2">
-    <link rel="stylesheet" href="mobile-layout-fix.css?v=20261127-1">
+    <link rel="stylesheet" href="mobile-layout-fix.css?v=20261213-1">
     <link rel="stylesheet" href="official-finish.css?v=20261130-3">
 
     <script>
@@ -34,7 +34,17 @@
             host.setAttribute("aria-live", "polite");
             document.body.appendChild(host);
           }
-          host.textContent = String(message == null ? "" : message);
+          host.replaceChildren();
+          var messageNode = document.createElement("span");
+          messageNode.className = "comfort-toast-notice-message";
+          messageNode.textContent = String(message == null ? "" : message);
+          var close = document.createElement("button");
+          close.type = "button";
+          close.className = "comfort-toast-close";
+          close.setAttribute("aria-label", "Fechar notificação");
+          close.innerHTML = "<i class=\"ph ph-x\" aria-hidden=\"true\"></i>";
+          close.addEventListener("click", function () { clearTimeout(window.__comfortToastTimer); host.hidden = true; });
+          host.append(messageNode, close);
           host.hidden = false;
           clearTimeout(window.__comfortToastTimer);
           window.__comfortToastTimer = setTimeout(function () { host.hidden = true; }, 5000);
@@ -1403,11 +1413,15 @@
             <strong>Mais opçoes</strong>
             <button type="button" id="closeMobileMore" aria-label="Fechar menu"><i class="ph-duotone ph-x"></i></button>
         </div>
-        <a href="#" data-page="calendario"><i class="ph-duotone ph-calendar-blank"></i><span>Calendario</span></a>
-        <a href="#" data-page="cronometro"><i class="ph-duotone ph-timer"></i><span>Cronometro</span></a>
+        <a href="#" data-page="calendario"><i class="ph-duotone ph-calendar-blank"></i><span>Calendário</span></a>
+        <a href="#" data-page="planejamento"><i class="ph-duotone ph-calendar-check"></i><span>Meu plano</span></a>
+        <a href="#" data-page="boletim"><i class="ph-duotone ph-chart-line-up"></i><span>Boletim</span></a>
+        <a href="#" data-page="caderno-avancado"><i class="ph-duotone ph-notebook-tabs"></i><span>Caderno digital</span></a>
+        <a href="#" data-page="cronometro"><i class="ph-duotone ph-timer"></i><span>Cronômetro</span></a>
+        <a href="#" data-page="grupos"><i class="ph-duotone ph-users-three"></i><span>Grupos de estudo</span></a>
         <a href="#" data-page="avisos"><i class="ph-duotone ph-bell"></i><span>Avisos</span></a>
-        <a href="#" data-page="planejamento"><i class="ph-duotone ph-notebook"></i><span>Meu Plano</span></a>
         <a href="#" data-page="desempenho"><i class="ph-duotone ph-chart-line-up"></i><span>Desempenho</span></a>
+        <a href="#" data-page="institucional" id="mobileInstitutionNav" hidden><i class="ph-duotone ph-buildings"></i><span>Área institucional</span></a>
         <a href="#" data-page="premium"><i class="ph-duotone ph-crown"></i><span>Plano Premium</span></a>
         <a href="#" data-page="perfil"><i class="ph-duotone ph-user-circle"></i><span>Meu Perfil</span></a>
         <a href="#" data-page="suporte"><i class="ph-duotone ph-headset"></i><span>Suporte</span></a>
