@@ -318,3 +318,150 @@ button .ph-duotone,.icon-button .ph-duotone{font-size:1.15em;}
 :root[data-mode="dark"] code,
 :root[data-mode="dark"] blockquote { background-color: var(--cs-surface-2) !important; color: var(--cs-text) !important; border-color: var(--cs-border) !important; }
 :root[data-mode="dark"] ::-webkit-calendar-picker-indicator { filter: invert(1); }
+
+
+/* =========================================================
+   AJUSTE DE LEGIBILIDADE — SUPERFÍCIES ESCURAS NO MODO DARK
+   Corrige os cartões brancos e textos apagados vistos nas
+   capturas do Cronômetro, Calendário, Matérias, Tarefas,
+   Provas e Dashboard. Mantém a paleta azul-marinho/roxo.
+   ========================================================= */
+:root[data-mode="dark"] {
+  --cs-card-bg: #142238;
+  --cs-card-bg-soft: #182943;
+  --cs-card-border: #2b4262;
+  --cs-heading: #f4f7ff;
+  --cs-body-text: #d5deed;
+  --cs-secondary-text: #aebdd2;
+}
+
+/* Cartões e painéis principais. */
+:root[data-mode="dark"] .card,
+:root[data-mode="dark"] .feature-card,
+:root[data-mode="dark"] .official-card,
+:root[data-mode="dark"] .info-card,
+:root[data-mode="dark"] .tasks-section,
+:root[data-mode="dark"] .calendar-card,
+:root[data-mode="dark"] .timer-card,
+:root[data-mode="dark"] .performance-section,
+:root[data-mode="dark"] .subject-card,
+:root[data-mode="dark"] .profile-card,
+:root[data-mode="dark"] .dashboard-card,
+:root[data-mode="dark"] .stat-card,
+:root[data-mode="dark"] .card-info,
+:root[data-mode="dark"] .task-item,
+:root[data-mode="dark"] .exam-item,
+:root[data-mode="dark"] .notice-item,
+:root[data-mode="dark"] .empty-state,
+:root[data-mode="dark"] .empty-message,
+:root[data-mode="dark"] .empty-card,
+:root[data-mode="dark"] .today-card,
+:root[data-mode="dark"] .today-columns > div,
+:root[data-mode="dark"] .feature-list,
+:root[data-mode="dark"] .quick-study-card,
+:root[data-mode="dark"] .review-panel {
+  background: var(--cs-card-bg) !important;
+  color: var(--cs-body-text) !important;
+  border-color: var(--cs-card-border) !important;
+}
+
+/* Caixas internas e filtros não podem continuar brancos. */
+:root[data-mode="dark"] .task-filters,
+:root[data-mode="dark"] .task-filter,
+:root[data-mode="dark"] .filter-bar,
+:root[data-mode="dark"] .search-box,
+:root[data-mode="dark"] .search-container,
+:root[data-mode="dark"] .calendar-header,
+:root[data-mode="dark"] .calendar-toolbar,
+:root[data-mode="dark"] .calendar-weekdays,
+:root[data-mode="dark"] .calendar-days,
+:root[data-mode="dark"] .calendar-grid,
+:root[data-mode="dark"] .calendar-grid button,
+:root[data-mode="dark"] .calendar-days button,
+:root[data-mode="dark"] .calendar-day,
+:root[data-mode="dark"] .timer-display,
+:root[data-mode="dark"] .timer-circle,
+:root[data-mode="dark"] .timer-controls,
+:root[data-mode="dark"] .timer-presets {
+  background-color: var(--cs-card-bg-soft) !important;
+  color: var(--cs-body-text) !important;
+  border-color: var(--cs-card-border) !important;
+}
+
+/* Dias selecionados e abas ativas conservam o azul/roxo da marca. */
+:root[data-mode="dark"] .calendar-grid button.active,
+:root[data-mode="dark"] .calendar-days button.active,
+:root[data-mode="dark"] .calendar-day.active,
+:root[data-mode="dark"] .calendar-grid button.selected,
+:root[data-mode="dark"] .calendar-days button.selected,
+:root[data-mode="dark"] .tab-button.active,
+:root[data-mode="dark"] .filter-chip.active {
+  background: linear-gradient(110deg, #245fc7, #6547c8) !important;
+  color: #ffffff !important;
+  border-color: #718cff !important;
+}
+
+/* Corrige fundos claros aplicados diretamente por estilos inline. */
+:root[data-mode="dark"] [style*="background:#fff" i],
+:root[data-mode="dark"] [style*="background: #fff" i],
+:root[data-mode="dark"] [style*="background-color:#fff" i],
+:root[data-mode="dark"] [style*="background-color: #fff" i],
+:root[data-mode="dark"] [style*="background:white" i],
+:root[data-mode="dark"] [style*="background: white" i],
+:root[data-mode="dark"] [style*="background-color:white" i],
+:root[data-mode="dark"] [style*="background-color: white" i],
+:root[data-mode="dark"] [style*="background: rgb(255" i],
+:root[data-mode="dark"] [style*="background-color: rgb(255" i] {
+  background: var(--cs-card-bg) !important;
+  color: var(--cs-body-text) !important;
+  border-color: var(--cs-card-border) !important;
+}
+
+/* Títulos, números, placeholders e textos de estado vazio legíveis. */
+:root[data-mode="dark"] .card h1,
+:root[data-mode="dark"] .card h2,
+:root[data-mode="dark"] .card h3,
+:root[data-mode="dark"] .feature-card h1,
+:root[data-mode="dark"] .feature-card h2,
+:root[data-mode="dark"] .feature-card h3,
+:root[data-mode="dark"] .official-card h1,
+:root[data-mode="dark"] .official-card h2,
+:root[data-mode="dark"] .official-card h3,
+:root[data-mode="dark"] .empty-state h1,
+:root[data-mode="dark"] .empty-state h2,
+:root[data-mode="dark"] .empty-state h3,
+:root[data-mode="dark"] .card-info .number,
+:root[data-mode="dark"] .card-info h3,
+:root[data-mode="dark"] .timer-display,
+:root[data-mode="dark"] .timer-time,
+:root[data-mode="dark"] .calendar-title {
+  color: var(--cs-heading) !important;
+  opacity: 1 !important;
+}
+:root[data-mode="dark"] .empty-state p,
+:root[data-mode="dark"] .empty-message p,
+:root[data-mode="dark"] .card p,
+:root[data-mode="dark"] .feature-card p,
+:root[data-mode="dark"] .official-card p,
+:root[data-mode="dark"] .calendar-weekdays,
+:root[data-mode="dark"] .calendar-grid button,
+:root[data-mode="dark"] .calendar-days button,
+:root[data-mode="dark"] .muted,
+:root[data-mode="dark"] .text-muted {
+  color: var(--cs-secondary-text) !important;
+  opacity: 1 !important;
+}
+
+/* Campos e seletores escuros, mantendo controles funcionais. */
+:root[data-mode="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+:root[data-mode="dark"] select,
+:root[data-mode="dark"] textarea {
+  background: #0e1a2c !important;
+  color: #edf4ff !important;
+  border-color: #344b6b !important;
+}
+:root[data-mode="dark"] input::placeholder,
+:root[data-mode="dark"] textarea::placeholder {
+  color: #9eafc7 !important;
+  opacity: 1 !important;
+}
