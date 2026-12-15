@@ -318,3 +318,57 @@ button .ph-duotone,.icon-button .ph-duotone{font-size:1.15em;}
 :root[data-mode="dark"] code,
 :root[data-mode="dark"] blockquote { background-color: var(--cs-surface-2) !important; color: var(--cs-text) !important; border-color: var(--cs-border) !important; }
 :root[data-mode="dark"] ::-webkit-calendar-picker-indicator { filter: invert(1); }
+
+
+/* ComfortStudy brand identity: royal blue + violet */
+:root[data-mode="dark"] {
+  --cs-accent: #3978ff;
+  --cs-violet: #7955f5;
+  --cs-accent-gradient: linear-gradient(110deg, #3978ff 0%, #7955f5 100%);
+  --cs-accent-glow: 0 8px 22px rgba(89,105,255,.22);
+}
+/* Keep primary actions in the original blue-violet identity. */
+:root[data-mode="dark"] .btn-primary,
+:root[data-mode="dark"] .primary-btn,
+:root[data-mode="dark"] .button-primary,
+:root[data-mode="dark"] button.primary,
+:root[data-mode="dark"] .btn-primary *,
+:root[data-mode="dark"] .primary-btn *,
+:root[data-mode="dark"] .button-primary * {
+  background: var(--cs-accent-gradient) !important;
+  color: #ffffff !important;
+  border-color: rgba(145,160,255,.38) !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+:root[data-mode="dark"] .sidebar .menu a.active,
+:root[data-mode="dark"] .menu a.active,
+:root[data-mode="dark"] .mobile-nav a.active,
+:root[data-mode="dark"] .bottom-nav a.active,
+:root[data-mode="dark"] .nav-item.active,
+:root[data-mode="dark"] .tab-button.active {
+  background: linear-gradient(105deg, rgba(57,120,255,.25), rgba(121,85,245,.25)) !important;
+  color: #ffffff !important;
+  border-color: rgba(145,160,255,.42) !important;
+  box-shadow: inset 3px 0 #3978ff, 0 6px 18px rgba(89,105,255,.12) !important;
+}
+:root[data-mode="dark"] .premium-card,
+:root[data-mode="dark"] .dashboard-welcome-panel,
+:root[data-mode="dark"] .comfort-about-hero {
+  background: radial-gradient(circle at 100% 0%, rgba(255,255,255,.14), transparent 34%),
+              linear-gradient(120deg, #244fbd 0%, #4d55d8 52%, #7955f5 100%) !important;
+  color: #ffffff !important;
+  border-color: rgba(157,170,255,.35) !important;
+}
+:root[data-mode="dark"] .subject-card:before,
+:root[data-mode="dark"] .official-card:before,
+:root[data-mode="dark"] .section-accent,
+:root[data-mode="dark"] .progress-bar > span,
+:root[data-mode="dark"] .performance-bar span {
+  background: linear-gradient(90deg, #3978ff 0%, #7955f5 100%) !important;
+}
+:root[data-mode="dark"] a:not(.btn-primary):not(.btn-secondary) {
+  color: #a9baff !important;
+}
+:root[data-mode="dark"] :focus-visible {
+  outline-color: #8d82ff !important;
+}
