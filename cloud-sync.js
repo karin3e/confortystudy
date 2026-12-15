@@ -4,7 +4,7 @@
     "comfortTasks", "comfortTaskFiles", "comfortExams", "comfortNotices", "comfortStudySeconds",
     "comfortStudyLog", "comfortSubjectContents", "comfortSubjects", "comfortProfile",
     "comfortWeeklyGoal", "comfortClassSchedule", "comfortStudyPlans", "comfortFlashcards", "comfortGrades",
-    "comfortStudyDiary", "comfortAppearance", "comfortQuizQuestions", "comfortQuizResults", "comfortPdfAnnotations",
+    "comfortStudyDiary", "comfortAppearance", "comfortTheme", "comfortQuizQuestions", "comfortQuizResults", "comfortPdfAnnotations",
     "comfortDailyGoalMinutes", "comfortStudySubjectLog", "comfortReminderSettings", "comfortStudyReaderFiles", "comfortOfficialGrades", "comfortOfficialNotes"
   ];
   const LOCAL_ONLY_KEYS = ["comfortStudyNotifications", "comfortNotificationSent", "comfortSyncPendingKeys"];
@@ -378,6 +378,7 @@
       const savedPending = JSON.parse(originalGet(PENDING_KEY) || "[]");
       pendingKeys = new Set(Array.isArray(savedPending) ? savedPending.filter(key => KEYS.includes(key)) : []);
     } catch (_) { pendingKeys = new Set(); }
+    let hydrationSucceeded = false;
     try {
       const root = comfortDb.collection("users").doc(user.uid);
       let oldAccount = null;
@@ -467,14 +468,16 @@
         });
         persistPendingKeys();
       }
+      hydrationSucceeded = true;
+      delete window.comfortCloudError;
     } catch (error) {
       console.error("ComfortStudy: erro ao carregar dados da nuvem", error);
       window.comfortCloudError = error;
     } finally {
       hydrating = false;
-      resolveReady(true);
-      window.dispatchEvent(new CustomEvent("comfort-cloud-ready"));
-      if (navigator.onLine !== false && pendingKeys.size) setTimeout(flushOfflineChanges, 0);
+      resolveReady(hydrationSucceeded);
+      window.dispatchEvent(new CustomEvent("comfort-cloud-ready", { detail: { success: hydrationSucceeded, uid: user.uid, error: window.comfortCloudError || null } }));
+      if (hydrationSucceeded && navigator.onLine !== false && pendingKeys.size) setTimeout(flushOfflineChanges, 0);
     }
   }
 

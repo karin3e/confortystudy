@@ -192,3 +192,129 @@ button .ph-duotone,.icon-button .ph-duotone{font-size:1.15em;}
 }
 .dashboard-decoration .comfort-brand-mark{max-width:100%;height:auto;object-fit:contain;opacity:.10}
 .comfort-about-mark .comfort-brand-mark{width:60px;height:60px;object-fit:contain}
+
+
+/* Modo escuro integral — camada final para componentes antigos e novos.
+   Mantém os destaques da marca, mas impede superfícies brancas residuais. */
+:root[data-mode="dark"] {
+  --cs-bg: #080f1d;
+  --cs-surface: #101b2d;
+  --cs-surface-2: #16243a;
+  --cs-surface-3: #1d2e47;
+  --cs-border: #2b3d57;
+  --cs-text: #edf4ff;
+  --cs-muted: #a9bad1;
+  --cs-input: #0c1728;
+}
+:root[data-mode="dark"] body,
+:root[data-mode="dark"] .content,
+:root[data-mode="dark"] main,
+:root[data-mode="dark"] .main,
+:root[data-mode="dark"] .main-content,
+:root[data-mode="dark"] .page,
+:root[data-mode="dark"] .page-content,
+:root[data-mode="dark"] .page-section,
+:root[data-mode="dark"] .page-container,
+:root[data-mode="dark"] .content-area,
+:root[data-mode="dark"] .section,
+:root[data-mode="dark"] .section-content {
+  background-color: var(--cs-bg) !important;
+  color: var(--cs-text) !important;
+}
+:root[data-mode="dark"] [class*="white"],
+:root[data-mode="dark"] [class*="light-bg"],
+:root[data-mode="dark"] [class*="bg-white"],
+:root[data-mode="dark"] [class*="surface"],
+:root[data-mode="dark"] .bg-light,
+:root[data-mode="dark"] .bg-white,
+:root[data-mode="dark"] .white-card,
+:root[data-mode="dark"] .form-card,
+:root[data-mode="dark"] .settings-card,
+:root[data-mode="dark"] .settings-panel,
+:root[data-mode="dark"] .content-card,
+:root[data-mode="dark"] .inner-card,
+:root[data-mode="dark"] .list-item,
+:root[data-mode="dark"] .list-row,
+:root[data-mode="dark"] .item-row,
+:root[data-mode="dark"] .accordion,
+:root[data-mode="dark"] .accordion-item,
+:root[data-mode="dark"] .tab-content,
+:root[data-mode="dark"] .tab-panel,
+:root[data-mode="dark"] .tooltip,
+:root[data-mode="dark"] .menu-dropdown,
+:root[data-mode="dark"] .notification-panel,
+:root[data-mode="dark"] .search-results,
+:root[data-mode="dark"] .calendar,
+:root[data-mode="dark"] .calendar-header,
+:root[data-mode="dark"] .calendar-toolbar {
+  background-color: var(--cs-surface) !important;
+  color: var(--cs-text) !important;
+  border-color: var(--cs-border) !important;
+}
+:root[data-mode="dark"] .modal,
+:root[data-mode="dark"] .modal-backdrop,
+:root[data-mode="dark"] .overlay,
+:root[data-mode="dark"] .dialog,
+:root[data-mode="dark"] .popover-content {
+  color: var(--cs-text) !important;
+}
+:root[data-mode="dark"] .modal-content,
+:root[data-mode="dark"] .modal-box,
+:root[data-mode="dark"] .dialog,
+:root[data-mode="dark"] .popover-content,
+:root[data-mode="dark"] .dropdown-menu,
+:root[data-mode="dark"] .notification-panel {
+  background: var(--cs-surface) !important;
+  border-color: var(--cs-border) !important;
+}
+:root[data-mode="dark"] input,
+:root[data-mode="dark"] select,
+:root[data-mode="dark"] textarea,
+:root[data-mode="dark"] .form-control,
+:root[data-mode="dark"] .search-input,
+:root[data-mode="dark"] .editor,
+:root[data-mode="dark"] [contenteditable="true"] {
+  background-color: var(--cs-input) !important;
+  color: var(--cs-text) !important;
+  border-color: var(--cs-border) !important;
+}
+:root[data-mode="dark"] input[type="checkbox"],
+:root[data-mode="dark"] input[type="radio"],
+:root[data-mode="dark"] input[type="range"] { accent-color: #60a5fa; }
+:root[data-mode="dark"] .sidebar *,
+:root[data-mode="dark"] .topbar *,
+:root[data-mode="dark"] .mobile-more-menu *,
+:root[data-mode="dark"] .modal-content *,
+:root[data-mode="dark"] .modal-box *,
+:root[data-mode="dark"] .dropdown-menu * { border-color: var(--cs-border); }
+:root[data-mode="dark"] .sidebar a,
+:root[data-mode="dark"] .sidebar button,
+:root[data-mode="dark"] .mobile-more-menu a,
+:root[data-mode="dark"] .mobile-more-menu button { color: var(--cs-text); }
+:root[data-mode="dark"] .sidebar a:hover,
+:root[data-mode="dark"] .mobile-more-menu a:hover { background: var(--cs-surface-2) !important; }
+:root[data-mode="dark"] .page-header,
+:root[data-mode="dark"] .section-header,
+:root[data-mode="dark"] .card-header,
+:root[data-mode="dark"] .modal-header,
+:root[data-mode="dark"] .modal-footer { border-color: var(--cs-border) !important; }
+:root[data-mode="dark"] .divider,
+:root[data-mode="dark"] .separator { background-color: var(--cs-border) !important; }
+:root[data-mode="dark"] .badge,
+:root[data-mode="dark"] .tag,
+:root[data-mode="dark"] .chip,
+:root[data-mode="dark"] .filter-chip { background-color: var(--cs-surface-3); color: var(--cs-text); border-color: var(--cs-border); }
+:root[data-mode="dark"] .btn-secondary,
+:root[data-mode="dark"] .button-secondary,
+:root[data-mode="dark"] button:not(.btn-primary):not(.quick-action-primary):not(.cs-danger-action):not(.mobile-more-button) {
+  background-color: var(--cs-surface-2);
+  color: var(--cs-text);
+}
+:root[data-mode="dark"] .btn-primary,
+:root[data-mode="dark"] .quick-action-primary { color: #fff !important; }
+:root[data-mode="dark"] .ph,
+:root[data-mode="dark"] i[class*="ph-"] { color: inherit; }
+:root[data-mode="dark"] pre,
+:root[data-mode="dark"] code,
+:root[data-mode="dark"] blockquote { background-color: var(--cs-surface-2) !important; color: var(--cs-text) !important; border-color: var(--cs-border) !important; }
+:root[data-mode="dark"] ::-webkit-calendar-picker-indicator { filter: invert(1); }
