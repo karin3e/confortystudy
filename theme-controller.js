@@ -38,7 +38,7 @@
       toggle.setAttribute("aria-pressed", String(dark));
       toggle.title = caption;
       const symbol = toggle.querySelector(".theme-symbol");
-      if (symbol) symbol.textContent = dark ? "☀" : "☾";
+      if (symbol) symbol.textContent = dark ? "☼" : "☾";
     }
   }
   function refresh() {

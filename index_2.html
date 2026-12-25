@@ -7,17 +7,18 @@
 
     <link rel="icon" type="image/png" href="./icons/icon-192.png?v=20261130-3">
     <title>ComfortStudy - Painel do Estudante</title>
+    <script src="theme-controller.js?v=20261224-unificado"></script>
 
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-    <link rel="stylesheet" href="style_dashboard.css">
-    <link rel="stylesheet" href="extras.css?v=20261119-design-1">
-    <link rel="stylesheet" href="creative-redesign.css?v=20261120-visual-2">
-    <link rel="stylesheet" href="visual-polish.css?v=20261124-1">
-    <link rel="stylesheet" href="visual-system-v3.css?v=20261126-1">
-    <link rel="stylesheet" href="futuristic-experience.css?v=20261126-2">
-    <link rel="stylesheet" href="mobile-layout-fix.css?v=20261213-1">
-    <link rel="stylesheet" href="official-finish.css?v=20261130-3">
+
+
+
+
+
+
+
+    <link rel="stylesheet" href="comfort-aurora.css?v=20261224-unificado">
 
     <script>
     (function () {
@@ -170,6 +171,9 @@
             </div>
 
             <div class="top-actions">
+                <button type="button" id="comfortThemeToggle" aria-label="Alternar modo claro e escuro" aria-pressed="false" title="Alternar tema">
+                    <span class="theme-symbol" aria-hidden="true">☾</span>
+                </button>
 
                 <button type="button" class="mobile-profile-shortcut" data-page="perfil" aria-label="Abrir Meu Perfil" title="Meu Perfil">
                     <i class="ph-duotone ph-user-circle"></i>
@@ -1356,7 +1360,7 @@
       <div class="official-heading"><div><span>SEU CONHECIMENTO ORGANIZADO</span><h2>Caderno digital avançado</h2><p>Edite, formate, favorite e anexe materiais às suas anotações.</p></div></div>
       <article class="official-card"><div class="official-form official-inline"><label>Matéria<select id="csNoteSubject"></select></label><label>Título<input id="csNoteTitle" maxlength="120" placeholder="Título da anotação"></label></div>
         <div class="official-toolbar"><button type="button" data-cs-cmd="bold"><b>B</b></button><button type="button" data-cs-cmd="italic"><i>I</i></button><button type="button" data-cs-cmd="underline"><u>U</u></button><button type="button" data-cs-cmd="insertUnorderedList">Lista</button><button type="button" data-cs-cmd="insertOrderedList">Lista numerada</button><button type="button" data-cs-cmd="formatBlock" data-cs-value="h2">Título</button><button type="button" id="csInsertTable">Tabela</button></div>
-        <div id="csNoteEditor" class="official-editor" contenteditable="true" role="textbox" aria-label="Texto da anotação" aria-multiline="true" data-placeholder="Comece a escrever..." style="display:block;min-height:280px;width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:12px;padding:16px;background:#fff;color:#172033;line-height:1.65;outline:none;white-space:pre-wrap;overflow-wrap:anywhere"></div>
+        <div id="csNoteEditor" class="official-editor" contenteditable="true" role="textbox" aria-label="Texto da anotação" aria-multiline="true" data-placeholder="Comece a escrever..." style="display:block;min-height:280px;width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:12px;padding:16px;background:var(--white);color:var(--text);line-height:1.65;outline:none;white-space:pre-wrap;overflow-wrap:anywhere"></div>
         <div class="official-inline official-note-actions"><label class="official-check-label"><input type="checkbox" id="csNoteFavorite"> Favoritar</label><label class="official-file">Anexar PDF/imagem<input id="csNoteFiles" type="file" multiple accept="application/pdf,image/*"></label><button type="button" class="official-primary" id="csSaveNote">Salvar anotação</button></div>
         <p id="csNoteStatus" class="official-note-status" role="status" aria-live="polite" hidden></p>
         <div class="official-note-list-head"><h3>Minhas anotações</h3><button type="button" id="csDeleteAllNotes" class="official-danger" disabled>Apagar todas</button></div>
@@ -1436,9 +1440,9 @@
     <script src="firebase-init.js"></script>
     <script src="cloud-sync.js"></script>
     <script src="script.js"></script>
-    <script src="extras.js"></script>
+    <script src="extras.js?v=20261224-aurora"></script>
     <script src="support.js"></script>
-    <script src="official-upgrades.js?v=20261118-1"></script>
+    <script src="official-upgrades.js?v=20261224-aurora"></script>
 </body>
 
 </html>
