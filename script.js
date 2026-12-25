@@ -610,6 +610,27 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
 
+    document.addEventListener("click",async event=>{
+        const button=event.target.closest("[data-task-attachment],[data-subject-attachment]");
+        if(!button)return;
+        let file;
+        if(button.hasAttribute("data-task-attachment")){
+            const task=getTasks().find(t=>String(t.id)===button.dataset.taskAttachment);
+            if(task){const files=getStorage("comfortTaskFiles",{});file=(files[String(task.id)]||files[String(task.attachmentSourceId)]||[])[Number(button.dataset.fileIndex)];}
+        }else{
+            const note=getContentsForSubject(button.dataset.subjectAttachment).find(n=>String(n.id)===button.dataset.contentId);
+            file=note?.files?.[Number(button.dataset.fileIndex)];
+        }
+        if(!file)return;
+        const tab=window.open("about:blank","_blank");if(tab)tab.opener=null;
+        try{
+            let url=file.storagePath||file.path?await window.comfortGetAttachmentUrl(file):safeAttachmentDataUrl(file.dataUrl||file.storageUrl);
+            if(!tab||!url||!safeAttachmentDataUrl(url))throw Error("Não foi possível abrir o anexo. Confira a conexão e a permissão de abrir novas abas.");
+            if(url.startsWith("data:")){const response=await fetch(url);url=URL.createObjectURL(await response.blob());}
+            tab.location.replace(url);
+        }catch(error){tab?.close();comfortNotify(error.message||"Anexo indisponível.","error");}
+    });
+
     function formatDate(dateString) {
 
         if (!dateString) return "";
@@ -828,6 +849,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
 
+        window.dispatchEvent(new CustomEvent("comfort-page-changed",{detail:{page}}));
         if (shouldScroll) {
 
             window.scrollTo({
@@ -1175,8 +1197,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 ).join("") + '</div>';
             }
             if (taskFiles.length) {
-                html += '<div class="task-files">' + taskFiles.map(file =>
-                    safeAttachmentDataUrl(file.dataUrl || file.storageUrl) ? '<a href="' + escapeHTML(safeAttachmentDataUrl(file.dataUrl || file.storageUrl)) + '" download="' + escapeHTML(file.name) + '" target="_blank" rel="noopener"><i class="ph-duotone ph-paperclip" aria-hidden="true"></i> ' + escapeHTML(file.name) + '</a>' : ''
+                html += '<div class="task-files">' + taskFiles.map((file,index) =>
+                    '<button type="button" class="small-button" data-task-attachment="'+Number(task.id)+'" data-file-index="'+index+'"><i class="ph-duotone ph-paperclip" aria-hidden="true"></i> '+escapeHTML(file.name||"Anexo")+'</button>'
                 ).join("") + '</div>';
             }
             if (task.recurrence) html += '<p>Esta tarefa se repete ' + (task.recurrence === "daily" ? "diariamente" : "semanalmente") + ' quando for concluída.</p>';
@@ -2477,14 +2499,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                                                     justify-content:space-between;
                                                     gap:10px;
                                                     padding:10px 0;
-                                                    border-bottom:1px solid #eee;
+                                                    border-bottom:1px solid var(--aurora-border);
                                                 ">
 
                                                 <div style="flex:1;min-width:0">
                                                     <div class="subject-note-heading"><strong>${content.important ? '<i class="ph-duotone ph-star" aria-hidden="true"></i> ' : '<i class="ph-duotone ph-book-open-text" aria-hidden="true"></i> '}${escapeHTML(content.title || content.text || 'Anotação')}</strong><span class="subject-note-date">${content.updatedAt ? new Date(content.updatedAt).toLocaleDateString('pt-BR') : ''}</span></div>
                                                     ${content.topic ? `<small class="subject-note-topic">${escapeHTML(content.topic)}</small>` : ''}
                                                     <p class="subject-note-preview">${escapeHTML(content.text || '')}</p>
-                                                    ${(content.files || []).map(file => { const url = safeAttachmentDataUrl(file.dataUrl || file.storageUrl); if (!url) return ''; const image = /\.(png|jpe?g|webp|gif)(\?|$)/i.test(file.name || '') || /^data:image\//i.test(url); return `<div class="subject-attachment-chip">${image ? '<i class="ph-duotone ph-image"></i>' : '<i class="ph-duotone ph-file-pdf"></i>'}<a href="${escapeHTML(url)}" download="${escapeHTML(file.name)}" target="_blank" rel="noopener">${escapeHTML(file.name)}</a></div>`; }).join('')}
+                                                    ${(content.files || []).map((file,index) => `<div class="subject-attachment-chip"><button type="button" class="small-button" data-subject-attachment="${escapeHTML(subjectName)}" data-content-id="${Number(content.id)}" data-file-index="${index}">${escapeHTML(file.name||"Anexo")}</button></div>`).join('')}
                                                     <div class="subject-note-actions">
                                                       <button type="button" class="small-button" data-subject-action="favorite" data-subject="${escapeHTML(subjectName)}" data-content-id="${Number(content.id)}" aria-label="${content.favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}"><i class="ph ${content.favorite ? 'ph-bookmark-simple-fill' : 'ph-bookmark-simple'}"></i> ${content.favorite ? 'Favorito' : 'Favoritar'}</button>
                                                       <button type="button" class="small-button" data-subject-action="duplicate" data-subject="${escapeHTML(subjectName)}" data-content-id="${Number(content.id)}"><i class="ph-duotone ph-copy"></i> Duplicar</button>
@@ -2993,6 +3015,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     let timerRunning = false;
 
     let pendingStudyLogSeconds = 0;
+    let bufferedStudySeconds = 0;
+    function persistTimerSeconds(){if(bufferedStudySeconds){saveStudySeconds(getStudySeconds()+bufferedStudySeconds);bufferedStudySeconds=0;}}
     let pendingSubjectStudySeconds = {};
     let activeTimerSubject = "";
 
@@ -3019,7 +3043,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (pendingStudyLogSeconds >= 60) flushWeeklyStudyLog();
     }
 
-    window.addEventListener("beforeunload", flushWeeklyStudyLog);
+    const persistTimer=()=>{persistTimerSeconds();flushWeeklyStudyLog();};
+    window.addEventListener("pagehide",persistTimer);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)persistTimer();});
 
 
     function updateTimerDisplay() {
@@ -3093,16 +3119,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                     timerSeconds--;
 
 
-                    saveStudySeconds(
-                        getStudySeconds() +
-                        1
-                    );
+                    bufferedStudySeconds++;
+                    if(bufferedStudySeconds>=5)persistTimerSeconds();
                     recordWeeklyStudySecond();
 
 
                     updateTimerDisplay();
 
-                    updatePerformance();
+                    if(timerSeconds%15===0 && document.body.dataset.activePage==="desempenho")updatePerformance();
 
 
                     if (
@@ -3128,7 +3152,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         timerRunning =
             false;
-        flushWeeklyStudyLog();
+        persistTimer();
 
 
         if (
@@ -3252,6 +3276,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     let currentCalendarMonth =
         calendarNow.getMonth();
 
+
+    function calendarStudyItems(date) {
+        const plans=getStorage("comfortStudyPlans",[]).filter(p=>p.date===date).map(p=>({title:p.title||p.subject||"Sessão de estudo",detail:p.subject||"",done:!!p.done,kind:"Sessão"}));
+        const weekday=new Date(date+"T12:00:00").getDay();
+        const classes=getStorage("comfortClassSchedule",[]).filter(p=>Number(p.day)===weekday).map(p=>({title:p.subject||"Aula",detail:[p.start,p.end].filter(Boolean).join(" – "),kind:"Aula"}));
+        return [...classes,...plans];
+    }
 
     function createCalendar() {
 
@@ -3405,6 +3436,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 );
 
 
+            const studyItems = calendarStudyItems(dateString);
             const hasTask =
                 dayTasks.length >
                 0;
@@ -3427,6 +3459,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         ${isToday ? "today" : ""}
                         ${hasTask ? "has-task" : ""}
                         ${hasExam ? "has-exam" : ""}
+                        ${studyItems.length ? "has-study" : ""}
                     "
                     data-date="${dateString}">
 
@@ -3439,7 +3472,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
                     ${
-                        hasTask || hasExam
+                        hasTask || hasExam || studyItems.length
                             ? `
                                 <span
                                     class="calendar-indicators">
@@ -3467,6 +3500,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                                             : ""
                                     }
 
+                                    ${studyItems.length ? '<span class="calendar-dot cs-study-dot" title="Aulas e sessões"></span>' : ""}
                                 </span>
                             `
                             : ""
@@ -3516,6 +3550,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                             .join("")
                     }
 
+                    ${studyItems.slice(0,2).map(item=>`<span class="calendar-event cs-study-event" title="${escapeHTML(item.title)}">${escapeHTML(item.title)}</span>`).join("")}
                 </div>
             `;
         }
@@ -3609,6 +3644,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             );
 
 
+        const studyItems=calendarStudyItems(date);
         let content = `
             <div>
 
@@ -3620,12 +3656,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (
             tasks.length === 0 &&
-            exams.length === 0
+            exams.length === 0 && studyItems.length === 0
         ) {
 
             content += `
                 <p>
-                    Nenhuma tarefa ou prova
+                    Nenhum compromisso
                     cadastrada para este dia.
                 </p>
             `;
@@ -3651,7 +3687,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                             <div
                                 style="
                                     padding:10px 0;
-                                    border-bottom:1px solid #eee;
+                                    border-bottom:1px solid var(--aurora-border);
                                 ">
 
                                 <strong>
@@ -3705,7 +3741,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                             <div
                                 style="
                                     padding:10px 0;
-                                    border-bottom:1px solid #eee;
+                                    border-bottom:1px solid var(--aurora-border);
                                 ">
 
                                 <strong>
@@ -3736,6 +3772,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
 
+        if(studyItems.length)content += '<h4>Aulas e sessões de estudo</h4>'+studyItems.map(item=>`<div class="cs-calendar-detail"><strong>${escapeHTML(item.title)}</strong><p>${escapeHTML(item.kind+" · "+item.detail)}${item.done?" · Concluída":""}</p></div>`).join("");
         content += `
             </div>
         `;
@@ -4548,6 +4585,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
    
 
+    window.addEventListener("comfort-cloud-data", updateEverything);
+    window.addEventListener("comfort-cloud-ready", () => { if (window.comfortSyncStatus?.state !== "error") updateLoggedUser(); });
+
     const initialActivePage =
         document.querySelector(
             ".page-section.active-page"
@@ -4658,6 +4698,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 btn.disabled = true;
                 try {
                     if (typeof window.comfortCloudFlush === "function") {
+                        pauseTimer();
                         const synced = await window.comfortCloudFlush();
                         if (!synced) {
                             comfortNotify("Não consegui confirmar a sincronização. Verifique a conexão e tente sair novamente para evitar perder alterações recentes.");

@@ -9,7 +9,7 @@
     <title>ComfortStudy - Painel do Estudante</title>
     <script src="theme-controller.js?v=20261224-unificado"></script>
 
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script defer src="https://unpkg.com/@phosphor-icons/web"></script>
 
 
 
@@ -18,7 +18,7 @@
 
 
 
-    <link rel="stylesheet" href="comfort-aurora.css?v=20261224-unificado">
+    <link rel="stylesheet" href="comfort-aurora.css?v=20261225-evolucao">
 
     <script>
     (function () {
@@ -160,7 +160,7 @@
                 <h1 id="page-title">
                     Visão Geral
                 </h1>
-
+                <button type="button" id="csSyncMini" class="cs-sync-mini">Aguardando conexão</button>
             </div>
 
             <div class="global-search" id="globalSearchBox">
@@ -470,7 +470,7 @@
                     </p>
 
                     <h2>
-                        Meu Calendario
+                        Meu Calendário
                     </h2>
 
                 </div>
@@ -487,6 +487,7 @@
             </div>
 
 
+            <div class="cs-calendar-legend"><span><i class="calendar-dot task"></i> Tarefas</span><span><i class="calendar-dot exam"></i> Provas</span><span><i class="calendar-dot cs-study-dot"></i> Aulas e estudos</span></div>
             <div class="calendar-card">
 
                 <div class="calendar-top">
@@ -845,7 +846,7 @@
                     <i class="ph-duotone ph-trend-up"></i>
 
                     <span>
-                        Evolusão
+                        Evolução
                     </span>
 
                     <strong>
@@ -857,10 +858,14 @@
             </div>
 
 
+            <article class="feature-card cs-evolution-card">
+            <div class="cs-card-head"><div><h3>Retrospectiva de estudos</h3><p class="feature-help">Compare o mês selecionado com o anterior.</p></div><label for="csMonthPicker">Mês<input type="month" id="csMonthPicker" aria-label="Mês da retrospectiva"></label></div>
+            <div id="csRetrospective" aria-live="polite"></div>
+        </article>
             <div class="performance-section">
 
                 <h3>
-                    Progresso por materia
+                    Progresso por matéria
                 </h3>
 
 
@@ -877,6 +882,7 @@
 
             </div>
 
+        
         </section>
 
 
@@ -916,6 +922,15 @@
                     <div class="goal-track"><span id="dailyGoalBar"></span></div><p id="dailyGoalText" class="feature-help"></p>
                 </article>
 
+                <article class="feature-card cs-evolution-card">
+                    <h3>Meta mensal de estudo</h3>
+                    <form id="csMonthlyGoalForm" class="feature-form"><label for="csMonthlyGoalHours">Horas por mês</label><div class="feature-inline"><input type="number" id="csMonthlyGoalHours" min="1" max="300" step="0.5" required><button type="submit" class="btn-primary">Salvar meta</button></div></form>
+                    <div class="goal-track" id="csMonthlyGoalProgress" role="progressbar" aria-label="Progresso da meta mensal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="csMonthlyGoalBar"></span></div><p id="csMonthlyGoalText" class="feature-help"></p>
+                </article>
+                <article class="feature-card feature-wide cs-evolution-card">
+                    <h3>O que revisar primeiro</h3><p class="feature-help">Sugestões de acordo com suas provas, tarefas, revisões e acertos nos simulados dos últimos 30 dias.</p>
+                    <div id="csReviewList" class="cs-insight-list"></div>
+                </article>
                 <article class="feature-card feature-wide quick-study-card">
                     <h3>Plano rápido de estudo</h3>
                     <p class="feature-help">Escolha quanto tempo você tem e receba uma sugestão com tarefas, provas e revisões pendentes.</p>
@@ -1080,7 +1095,7 @@
                 </article>
 
                 <article class="feature-card feature-wide">
-                    <h3>Leitor de PDF</h3><p class="feature-help">Abra um PDF aqui, favorite páginas e escreva observações. Com Firebase Storage ativado, o arquivo também fica disponível nos outros aparelhos; o backup continua disponível.</p>
+                    <h3>Leitor de PDF</h3><p class="feature-help">Abra um PDF aqui, favorite páginas e escreva observações. Com o armazenamento seguro ativo, o arquivo também fica disponível nos outros aparelhos; o backup continua disponível.</p>
                     <div class="feature-inline pdf-controls"><label class="backup-file-label" for="studyPdfUpload">Adicionar PDF</label><input id="studyPdfUpload" type="file" accept="application/pdf,.pdf"><select id="studyPdfSelect" aria-label="Escolher PDF"><option value="">Escolha um PDF</option></select><button type="button" class="btn-secondary" id="removeStudyPdf">Remover PDF</button></div>
                     <div id="studyPdfWorkspace" class="pdf-workspace" hidden><div class="pdf-viewer-wrap"><iframe id="studyPdfViewer" title="Leitor de PDF" loading="lazy"></iframe></div><div class="pdf-notes">
                         <form id="pdfPageForm" class="feature-form"><label for="pdfPageNumber">Página</label><div class="feature-inline"><input id="pdfPageNumber" type="number" min="1" value="1"><button class="btn-secondary" type="submit">Ir para página</button></div><button type="button" class="btn-secondary" id="savePdfBookmark">Favoritar esta página</button><label for="pdfPageNote">Observação desta página</label><textarea id="pdfPageNote" rows="4" maxlength="1000" placeholder="Escreva uma anotação..."></textarea><button type="button" class="btn-primary" id="savePdfNote">Salvar observação</button></form>
@@ -1240,9 +1255,16 @@
                         <div class="profile-field profile-field-wide"><label for="profileBio">Sobre você</label><textarea id="profileBio" name="bio" rows="4" maxlength="500" placeholder="Conte um pouco sobre seus objetivos de estudo..."></textarea></div>
                     </div>
                     <div class="profile-form-actions"><span id="profileSaveStatus" class="profile-save-status" role="status" aria-live="polite"></span><div><button type="button" class="btn-secondary" id="cancelProfileChanges">Cancelar</button><button type="submit" class="btn-primary">Salvar alterações</button></div></div>
-                <article class="official-card" id="csBackupCard"><h3>Privacidade e cópia de segurança</h3><p class="official-muted">Exporte uma cópia dos seus dados para guardar com segurança. O arquivo contém informações pessoais; não compartilhe publicamente.</p><div class="official-inline"><button type="button" class="official-primary" id="csExportBackup">Baixar meus dados</button><label class="official-file">Restaurar cópia<input type="file" id="csImportBackup" accept="application/json"></label></div><p class="official-muted">A sincronização na nuvem continua vinculada à sua conta. Exporte periodicamente uma cópia adicional.</p></article></section>
+                <article class="official-card" id="csBackupCard"><h3>Privacidade e cópia de segurança</h3><p class="official-muted">Exporte uma cópia dos seus dados para guardar com segurança. O arquivo contém informações pessoais; não compartilhe publicamente.</p><div class="official-inline"><button type="button" class="official-primary" id="csExportBackup">Baixar meus dados</button><label class="official-file">Restaurar cópia<input type="file" id="csImportBackup" accept="application/json"></label></div><p class="official-muted">A sincronização na nuvem continua vinculada à sua conta. Exporte periodicamente uma cópia adicional.</p></article>
+                </section>
             </form>
 
+            <article class="feature-card cs-evolution-card" id="csSyncCard">
+                <div class="cs-card-head"><div><h3>Conta e sincronização</h3><p id="csSyncStatus" role="status" class="cs-sync-state">Aguardando conexão</p></div><button type="button" class="btn-primary" id="csSyncNow">Sincronizar agora</button></div>
+                <p id="csSyncDetail" class="feature-help"></p>
+                <div class="cs-setting-actions"><button type="button" class="btn-secondary" id="csGoSecurity">Redefinir senha</button><button type="button" class="btn-secondary" id="csGoReminders">Configurar notificações</button></div>
+                <p class="feature-help">Se a conexão cair, os dados aguardam envio neste navegador. Evite limpar os dados do site antes da confirmação da nuvem.</p>
+            </article>
             <article class="feature-card profile-appearance-card">
                     <h3>Personalizar meu app</h3><p class="feature-help">Ajustes simples para deixar seu espaço com a sua cara.</p>
                     <form id="appearanceForm" class="feature-form">
@@ -1358,13 +1380,18 @@
     </section>
 <section class="page-section" id="page-caderno-avancado" style="display:none">
       <div class="official-heading"><div><span>SEU CONHECIMENTO ORGANIZADO</span><h2>Caderno digital avançado</h2><p>Edite, formate, favorite e anexe materiais às suas anotações.</p></div></div>
-      <article class="official-card"><div class="official-form official-inline"><label>Matéria<select id="csNoteSubject"></select></label><label>Título<input id="csNoteTitle" maxlength="120" placeholder="Título da anotação"></label></div>
+      <article class="official-card"><div class="official-form official-inline"><label>Matéria<select id="csNoteSubject"></select></label><label>Título<input id="csNoteTitle" maxlength="120" placeholder="Título da anotação"></label><label>Pasta (opcional)<input id="csNoteFolder" maxlength="60" list="csNoteFolders" placeholder="Ex.: Revisão ENEM"><datalist id="csNoteFolders"></datalist></label></div>
         <div class="official-toolbar"><button type="button" data-cs-cmd="bold"><b>B</b></button><button type="button" data-cs-cmd="italic"><i>I</i></button><button type="button" data-cs-cmd="underline"><u>U</u></button><button type="button" data-cs-cmd="insertUnorderedList">Lista</button><button type="button" data-cs-cmd="insertOrderedList">Lista numerada</button><button type="button" data-cs-cmd="formatBlock" data-cs-value="h2">Título</button><button type="button" id="csInsertTable">Tabela</button></div>
         <div id="csNoteEditor" class="official-editor" contenteditable="true" role="textbox" aria-label="Texto da anotação" aria-multiline="true" data-placeholder="Comece a escrever..." style="display:block;min-height:280px;width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:12px;padding:16px;background:var(--white);color:var(--text);line-height:1.65;outline:none;white-space:pre-wrap;overflow-wrap:anywhere"></div>
-        <div class="official-inline official-note-actions"><label class="official-check-label"><input type="checkbox" id="csNoteFavorite"> Favoritar</label><label class="official-file">Anexar PDF/imagem<input id="csNoteFiles" type="file" multiple accept="application/pdf,image/*"></label><button type="button" class="official-primary" id="csSaveNote">Salvar anotação</button></div>
+        <div class="official-inline official-note-actions"><label class="official-check-label"><input type="checkbox" id="csNoteFavorite"> Favoritar</label><label class="official-file">Anexar PDF/imagem<input id="csNoteFiles" type="file" multiple accept="application/pdf,image/*"></label><button type="button" class="official-primary" id="csSaveNote">Salvar anotação</button><button type="button" class="btn-secondary" id="csNoteCancel" hidden>Cancelar edição</button></div>
         <p id="csNoteStatus" class="official-note-status" role="status" aria-live="polite" hidden></p>
         <div class="official-note-list-head"><h3>Minhas anotações</h3><button type="button" id="csDeleteAllNotes" class="official-danger" disabled>Apagar todas</button></div>
-        <div id="csNoteList" class="official-list"></div>
+        <div class="cs-note-filters">
+          <label>Buscar anotações<input type="search" id="csNoteSearch" placeholder="Título, conteúdo ou assunto"></label>
+          <label>Matéria<select id="csNoteSubjectFilter"><option value="">Todas as matérias</option></select></label>
+          <label>Pasta<select id="csNoteFolderFilter"><option value="">Todas as pastas</option></select></label>
+          <label class="cs-check"><input type="checkbox" id="csNoteFavoritesOnly"> Só favoritas</label>
+        </div><p class="cs-muted" id="csNoteCount" aria-live="polite"></p><div id="csNoteList" class="official-list"></div>
       </article>
     </section>
     <section class="page-section" id="page-institucional" style="display:none">
@@ -1438,11 +1465,12 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
     <script src="firebase-config-v2.js"></script>
     <script src="firebase-init.js"></script>
-    <script src="cloud-sync.js"></script>
-    <script src="script.js"></script>
-    <script src="extras.js?v=20261224-aurora"></script>
+    <script src="cloud-sync.js?v=20261225-evolucao"></script>
+    <script src="script.js?v=20261225-evolucao"></script>
+    <script src="extras.js?v=20261225-evolucao"></script>
     <script src="support.js"></script>
-    <script src="official-upgrades.js?v=20261224-aurora"></script>
+    <script src="official-upgrades.js?v=20261225-evolucao"></script>
+    <script src="study-evolution.js?v=20261225-evolucao"></script>
 </body>
 
 </html>

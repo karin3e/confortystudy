@@ -33,6 +33,7 @@
       const url = new URL(file && file.storageUrl || "");
       const bucket = window.COMFORT_FIREBASE_CONFIG && window.COMFORT_FIREBASE_CONFIG.storageBucket;
       const path = decodeURIComponent(url.pathname);
+      if(file?.type==="application/pdf" && url.protocol==="https:" && url.hostname==="qcferdvpdtiernawkojm.supabase.co" && url.pathname.startsWith("/storage/v1/object/sign/comfortstudy-attachments/"))return url.href;
       return file && file.type === "application/pdf" && url.protocol === "https:" && url.hostname === "firebasestorage.googleapis.com" && bucket && path.startsWith("/v0/b/" + bucket + "/o/users/") ? url.href : "";
     } catch (_) { return ""; }
   }
@@ -491,11 +492,16 @@
   function applyAppearance() {
     const prefs = appearance();
     document.documentElement.dataset.theme = ["blue", "violet", "green", "rose"].includes(prefs.theme) ? prefs.theme : "blue";
-    const savedMode = ["auto", "light", "dark"].includes(localStorage.getItem("comfortTheme")) ? localStorage.getItem("comfortTheme") : (["auto", "light", "dark"].includes(prefs.mode) ? prefs.mode : "auto");
-    const effectiveDark = savedMode === "dark" || (savedMode === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    document.documentElement.dataset.mode = effectiveDark ? "dark" : "light";
-    document.documentElement.dataset.modePreference = savedMode;
-    const selectMode = document.getElementById("appearanceMode"); if (selectMode) selectMode.value = savedMode;
+    if (window.ComfortTheme) window.ComfortTheme.refresh();
+    else {
+      const rawMode = localStorage.getItem("comfortTheme");
+      let storedMode = rawMode;
+      try { storedMode = JSON.parse(rawMode); } catch (_) {}
+      const savedMode = ["auto", "light", "dark"].includes(storedMode) ? storedMode : (["auto", "light", "dark"].includes(prefs.mode) ? prefs.mode : "auto");
+      document.documentElement.dataset.mode = savedMode === "dark" || (savedMode === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+      document.documentElement.dataset.modePreference = savedMode;
+      const selectMode = document.getElementById("appearanceMode"); if (selectMode) selectMode.value = savedMode;
+    }
     const selectTheme = document.getElementById("appearanceTheme"); if (selectTheme) selectTheme.value = document.documentElement.dataset.theme;
     const selectAvatar = document.getElementById("appearanceAvatar"); if (selectAvatar) selectAvatar.value = prefs.avatar || "👤";
     const profile = read("comfortProfile", {});
@@ -515,7 +521,8 @@
     event.preventDefault();
     const visibleCards = Array.from(document.querySelectorAll('input[name="dashboardCard"]:checked')).map(input => input.value);
     const mode = ["auto","light","dark"].includes(document.getElementById("appearanceMode")?.value) ? document.getElementById("appearanceMode").value : "auto";
-    localStorage.setItem("comfortTheme", mode);
+    if (window.ComfortTheme) window.ComfortTheme.setMode(mode);
+    else localStorage.setItem("comfortTheme", mode);
     write("comfortAppearance", { theme: document.getElementById("appearanceTheme").value, mode, avatar: document.getElementById("appearanceAvatar").value, visibleCards: visibleCards });
     applyAppearance();
   }
@@ -532,13 +539,18 @@
     const file = activePdf(); workspace.hidden = !file; emptyHost.hidden = Boolean(file);
     if (!file) { const viewer = document.getElementById("studyPdfViewer"); if (viewer) viewer.removeAttribute("src"); return; }
     const pdfSource = safePdfDataUrl(file.dataUrl) ? file.dataUrl : safeStoragePdfUrl(file);
+    if(!pdfSource && file.storagePath && window.comfortGetAttachmentUrl && !select.dataset.loading){
+      select.dataset.loading="1";const selected=String(file.id);
+      window.comfortGetAttachmentUrl(file).then(url=>{if(select.value!==selected)return;const all=pdfFiles();const match=all.find(f=>String(f.id)===selected);if(match){match.storageUrl=url;write("comfortStudyReaderFiles",all);}}).catch(()=>{}).finally(()=>{delete select.dataset.loading; if(select.value===selected && safeStoragePdfUrl(activePdf()))renderPdf();});
+    }
     if (!pdfSource) {
       workspace.hidden = true; emptyHost.hidden = false; emptyHost.textContent = "Este PDF não pode ser aberto com segurança. Remova-o e adicione novamente um arquivo PDF válido.";
       const viewer = document.getElementById("studyPdfViewer"); if (viewer) viewer.removeAttribute("src"); return;
     }
     const page = Math.max(1, Number(document.getElementById("pdfPageNumber").value) || 1);
     document.getElementById("pdfPageNumber").value = page;
-    document.getElementById("studyPdfViewer").src = pdfSource + "#page=" + page + "&toolbar=1";
+    const viewer=document.getElementById("studyPdfViewer"),next=pdfSource+"#page="+page+"&toolbar=1";
+    if(viewer.getAttribute("src")!==next)viewer.src=next;
     const data = annotations()[String(file.id)] || { bookmarks: [], notes: [] };
     const note = (data.notes || []).find(item => Number(item.page) === page);
     document.getElementById("pdfPageNote").value = note ? note.text : "";
@@ -685,6 +697,11 @@
     return Math.round((b.getTime() - a.getTime()) / 86400000);
   }
 
+  function browserNotice(title,options){
+    try{return new Notification(title,options);}catch(_){
+      navigator.serviceWorker?.getRegistration().then(reg=>reg?.showNotification(title,options)).catch(()=>{});return null;
+    }
+  }
   function createReminderNotice(type, item, subject, date, offset, settings, sent) {
     const dateOffset = daysBetween(today(), date);
     if (dateOffset === null || dateOffset < 0 || !settings[type].includes(offset)) return;
@@ -701,7 +718,8 @@
       notices.unshift({ id: id, title: title, message: message, date: new Date().toISOString(), readAt: "", reminderKey: key, notificationType: type });
       write("comfortNotices", notices);
       if (settings.browserEnabled && "Notification" in window && Notification.permission === "granted") {
-        const notification = new Notification(title, { body: message, tag: "comfortstudy-" + key, data: { noticeId: id } });
+        const notification = browserNotice(title,{body:message,tag:"comfortstudy-"+key,data:{noticeId:id}});
+        if(notification)
         notification.onclick = function () {
           const current = list("comfortNotices");
           const notice = current.find(entry => String(entry.id) === String(id));
@@ -718,6 +736,7 @@
   }
 
   function checkStudyNotifications() {
+    if(!window.comfortAuth?.currentUser || localStorage.getItem("comfortDataOwnerUid")!==window.comfortAuth.currentUser.uid)return;
     const date = today();
     const settings = reminderSettings();
     const sent = read("comfortNotificationSent", {});
@@ -726,7 +745,7 @@
       const minute = now.getHours() * 60 + now.getMinutes();
       list("comfortClassSchedule").filter(item => Number(item.day) === now.getDay() && Math.abs(toMinutes(item.start) - minute) <= 10).forEach(item => {
         const key = "class:" + item.id + ":" + date;
-        if (sent[key]) return;
+        if (sent[key] || list("comfortNotices").some(n=>n.reminderKey===key)) return;
         const notices = list("comfortNotices");
         const id = Date.now() + Math.floor(Math.random() * 1000);
         const title = "Aula em breve";
@@ -734,7 +753,8 @@
         notices.unshift({ id: id, title: title, message: message, date: new Date().toISOString(), readAt: "", reminderKey: key, notificationType: "class" });
         write("comfortNotices", notices);
         if ("Notification" in window && Notification.permission === "granted") {
-          const notification = new Notification(title, { body: message, tag: "comfortstudy-" + key });
+          const notification = browserNotice(title,{body:message,tag:"comfortstudy-"+key});
+          if(notification)
           notification.onclick = function () { const current = list("comfortNotices"); const notice = current.find(entry => String(entry.id) === String(id)); if (notice) notice.readAt = new Date().toISOString(); write("comfortNotices", current); window.focus(); window.openPage?.("avisos"); window.dispatchEvent(new Event("comfort-notices-updated")); notification.close(); };
         }
         sent[key] = true;
@@ -755,6 +775,7 @@
       createReminderNotice("exams", item, item.subject, item.date, remaining, settings, sent);
     });
     const reviews = [];
+    list("comfortStudyPlans").filter(item=>!item.done && item.date).forEach(item=>reviews.push({id:"session-"+item.id,title:item.title||"Sessão de estudo",subject:item.subject,date:item.date}));
     list("comfortFlashcards").forEach(item => reviews.push({ id: "card-" + item.id, title: item.front, subject: item.subject, date: item.dueAt || date }));
     list("comfortStudyDiary").filter(item => item.review).forEach(item => reviews.push({ id: "diary-" + item.id, title: item.review, subject: item.subject, date: item.nextReviewAt || date }));
     const noteContents = read("comfortSubjectContents", {});
@@ -894,6 +915,7 @@
   }
 
   function renderAll() {
+    if(window.comfortAuth?.currentUser?.uid!==localStorage.getItem("comfortDataOwnerUid"))return;
     initializeReminderSettings();
     fillSubjectSelect("classSubject");
     fillSubjectSelect("flashcardSubject");
@@ -918,14 +940,14 @@
     renderAgenda();
     renderDiary();
     renderReports();
-    renderPdf();
+    if(document.body.dataset.activePage==="planejamento")renderPdf();
   }
 
   function exportBackup() {
     const data = {};
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && key.indexOf("comfort") === 0 && !SAFE_EXPORT_EXCLUDE.has(key)) data[key] = localStorage.getItem(key);
+      if (key && (window.comfortSyncKeys||[]).includes(key)) data[key] = localStorage.getItem(key);
     }
     const file = new Blob([JSON.stringify({ app: "ComfortStudy", version: 1, savedAt: new Date().toISOString(), data: data }, null, 2)], { type: "application/json" });
     const link = document.createElement("a");
@@ -944,7 +966,7 @@
         if (!backup || backup.app !== "ComfortStudy" || !backup.data || typeof backup.data !== "object") throw new Error("invalid");
         if (!window.confirm("A restauração substituirá os dados atuais deste navegador. Continuar?")) return;
         Object.keys(backup.data).forEach(function (key) {
-          if (key.indexOf("comfort") === 0 && !SAFE_EXPORT_EXCLUDE.has(key) && typeof backup.data[key] === "string") localStorage.setItem(key, backup.data[key]);
+          if ((window.comfortSyncKeys||[]).includes(key) && typeof backup.data[key] === "string") localStorage.setItem(key, backup.data[key]);
         });
         if (window.comfortCloudFlush) await window.comfortCloudFlush();
         window.comfortNotify("Backup restaurado. O app será atualizado.");
@@ -1092,7 +1114,10 @@
     document.getElementById("page-perfil")?.addEventListener("submit", handleSubmit);
     const importInput = document.getElementById("importBackup");
     if (importInput) importInput.addEventListener("change", function () { if (importInput.files && importInput.files[0]) importBackup(importInput.files[0]); importInput.value = ""; });
-    window.addEventListener("comfort-data-updated", function () { renderAll(); checkStudyNotifications(); });
+    let refreshTimer;
+    window.addEventListener("comfort-data-updated",function(){clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{renderAll();checkStudyNotifications();},100);});
+    window.addEventListener("comfort-page-changed",event=>{if(event.detail.page==="planejamento")renderPdf();});
+    window.addEventListener("comfort-cloud-ready",()=>{renderAll();checkStudyNotifications();});
     const searchInput = document.getElementById("globalSearchInput");
     const searchResults = document.getElementById("globalSearchResults");
     searchInput?.addEventListener("input", () => renderGlobalSearch(searchInput.value));

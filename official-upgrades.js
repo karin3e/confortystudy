@@ -35,25 +35,25 @@
   }
   const user = () => window.comfortAuth?.currentUser || null;
   const db = () => window.comfortDb || null;
-  const userDoc = (key) => db().collection("users").doc(user().uid).collection("data").doc(key);
-  async function saveCloud(key,value) {
-    if (!user() || !db()) return;
-    await userDoc(key).set({value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-  }
-  async function loadCloud(key, localValue) {
-    if (!user() || !db()) return localValue;
-    try { const snap=await userDoc(key).get(); if(snap.exists && snap.data().value!==undefined){ write(key,snap.data().value); return snap.data().value; } } catch(e){ console.warn("Sync oficial indisponível:",e); }
-    return localValue;
+  // A fila central sincroniza todas as escritas locais; não duplicar leituras/gravações.
+  async function saveCloud(){ return true; }
+  function subjectNames(){
+    const custom=read("comfortSubjects",[]);
+    return [...new Set([...subjects,...(Array.isArray(custom)?custom.map(x=>x.name).filter(Boolean):[])])];
   }
   function fillSubjects(id) {
     const el=$(id); if(!el)return;
-    el.innerHTML=subjects.map(s=>`<option value="${s}">${s}</option>`).join("");
+    const selected=el.value;
+    el.replaceChildren(...subjectNames().map(name=>new Option(name,name)));
+    if(selected && ![...el.options].some(o=>o.value===selected)) el.add(new Option(selected,selected));
+    if(selected)el.value=selected;
   }
   function weightedAverage(rows) {
     const weight=rows.reduce((a,x)=>a+Number(x.weight||1),0);
     return weight ? rows.reduce((a,x)=>a+Number(x.grade)*Number(x.weight||1),0)/weight : null;
   }
   function renderGrades() {
+    if(user()?.uid!==localStorage.getItem("comfortDataOwnerUid"))return;
     const grades=read(KEYS.grades);
     const list=$("csGradeRows"); if(!list)return;
     list.innerHTML=grades.length?grades.slice().reverse().map(g=>`<div class="official-row"><div><strong>${escapeHTML(g.subject)} · ${escapeHTML(g.title)}</strong><small>${escapeHTML(g.term||"Período não informado")} · Peso ${Number(g.weight||1).toLocaleString("pt-BR")}</small></div><b>${Number(g.grade).toFixed(1).replace(".",",")}</b><button type="button" data-grade-delete="${escapeHTML(g.id)}" aria-label="Excluir nota">Excluir</button></div>`).join(""):"<p class='official-muted'>Nenhuma avaliação cadastrada.</p>";
@@ -81,7 +81,7 @@
   }
   async function initGrades() {
     fillSubjects("csGradeSubject");fillSubjects("csCalcSubject");
-    const v=await loadCloud(KEYS.grades,read(KEYS.grades));write(KEYS.grades,v);renderGrades();
+    renderGrades();
     if(!gradesEventsBound){gradesEventsBound=true;
     $("csGradeForm")?.addEventListener("submit",async e=>{
       e.preventDefault(); const grade=Number($("csGradeValue").value),weight=Number($("csGradeWeight").value);
@@ -95,28 +95,22 @@
     }
   }
   async function uploadAttachment(file,folder) {
-    const u=user(); if(!u)throw new Error("Entre na sua conta para anexar arquivos.");
-    if(file.size>10*1024*1024)throw new Error("Cada arquivo deve ter até 10 MB.");
-    if(!/^(application\/pdf|image\/(png|jpeg|webp|gif))$/i.test(file.type))throw new Error("Formato não permitido. Use PDF ou imagem.");
-    const token=await u.getIdToken();
-    const cfg=window.COMFORT_SUPABASE_CONFIG||{};
-    const endpoint=cfg.functionUrl||"https://qcferdvpdtiernawkojm.supabase.co/functions/v1/comfort-attachments";
-    const key=cfg.publishableKey||"sb_publishable_5jd7_1RyY65fLm9TWsRLqw_X3ggp2i_";
-    const path=`users/${u.uid}/attachments/${folder}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-    const form=new FormData();form.append("action","upload");form.append("path",path);form.append("file",file,file.name);
-    const res=await fetch(endpoint,{method:"POST",headers:{Authorization:`Bearer ${token}`,apikey:key},body:form});
-    if(!res.ok)throw new Error("Não foi possível enviar o anexo ("+res.status+").");
-    const data=await res.json();
-    return {name:file.name,path:data.path||path,url:data.signedUrl||data.signed_url||null,type:file.type,size:file.size};
+    if(typeof window.comfortPrepareAttachmentFile!=="function") throw new Error("Armazenamento de anexos indisponível.");
+    return window.comfortPrepareAttachmentFile(file,folder);
+  }
+  const filters=()=>({query:($("csNoteSearch")?.value||"").trim().toLowerCase(),folder:$("csNoteFolderFilter")?.value||"",subject:$("csNoteSubjectFilter")?.value||"",favorites:Boolean($("csNoteFavoritesOnly")?.checked)});
+  function resetNote(){
+    editingNoteId=null;$("csNoteTitle").value="";$("csNoteEditor").replaceChildren();$("csNoteFiles").value="";
+    $("csNoteFavorite").checked=false;$("csNoteFolder").value="";$("csSaveNote").textContent="Salvar anotação";
+    $("csNoteCancel").hidden=true;
   }
   async function initNotes() {
     fillSubjects("csNoteSubject");
-    const localNotes=read(KEYS.notes,[]);
-    let notes=localNotes;
-    try { notes=await loadCloud(KEYS.notes,localNotes); if(!Array.isArray(notes))notes=localNotes; write(KEYS.notes,notes); }
-    catch(err){ console.warn("Caderno: sincronização indisponível; usando dados locais.",err); }
     renderNotes();
     if(!notesEventsBound){notesEventsBound=true;
+    ["csNoteSearch","csNoteFolderFilter","csNoteSubjectFilter","csNoteFavoritesOnly"].forEach(id=>$(id)?.addEventListener(id==="csNoteSearch"?"input":"change",renderNotes));
+    $("csNoteCancel")?.addEventListener("click",()=>{resetNote();setInlineStatus("csNoteStatus","Edição cancelada.","info");});
+    $("csNoteEditor")?.addEventListener("paste",event=>{event.preventDefault();document.execCommand("insertText",false,event.clipboardData?.getData("text/plain")||"");});
     document.querySelectorAll("[data-cs-cmd]").forEach(b=>b.addEventListener("click",()=>{ $("csNoteEditor").focus();document.execCommand(b.dataset.csCmd,false,b.dataset.csValue||null); }));
     $("csInsertTable")?.addEventListener("click",()=>{ $("csNoteEditor").focus();document.execCommand("insertHTML",false,"<table><tbody><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr></tbody></table><p></p>");});
     $("csSaveNote")?.addEventListener("click",async()=>{
@@ -127,7 +121,7 @@
       const selectedFiles=Array.from($("csNoteFiles").files||[]);
       const rows=read(KEYS.notes,[]);
       const previous=editingNoteId?rows.find(n=>String(n.id)===String(editingNoteId)):null;
-      const note={...(previous||{}),id:previous?.id||(crypto.randomUUID?crypto.randomUUID():String(Date.now())),subject:$("csNoteSubject").value,title,content,favorite:$("csNoteFavorite").checked,attachments:Array.isArray(previous?.attachments)?previous.attachments.slice():[],updatedAt:new Date().toISOString()};
+      const note={...(previous||{}),id:previous?.id||(crypto.randomUUID?crypto.randomUUID():String(Date.now())),subject:$("csNoteSubject").value,title,content,folder:$("csNoteFolder").value.trim().slice(0,60),createdAt:previous?.createdAt||new Date().toISOString(),favorite:$("csNoteFavorite").checked,attachments:Array.isArray(previous?.attachments)?previous.attachments.slice():[],updatedAt:new Date().toISOString()};
       if(previous){const index=rows.findIndex(n=>String(n.id)===String(previous.id));rows[index]=note;}else rows.push(note);
       write(KEYS.notes,rows); renderNotes();
       let uploadErrors=[];
@@ -136,12 +130,10 @@
           try{note.attachments.push(await uploadAttachment(f,"notes"));}
           catch(err){uploadErrors.push(f.name+": "+(err.message||"falha no envio"));}
         }
-        const updated=read(KEYS.notes,[]).map(n=>String(n.id)===String(note.id)?note:n);write(KEYS.notes,updated);
+        const updated=read(KEYS.notes,[]).map(n=>String(n.id)===String(note.id)?{...n,attachments:note.attachments}:n);write(KEYS.notes,updated);
         try{await saveCloud(KEYS.notes,updated);}
         catch(err){console.warn("Anotação salva localmente; sincronização pendente.",err);}
-        editingNoteId=null;
-        $("csNoteTitle").value="";editor.innerHTML="";$("csNoteFiles").value="";$("csNoteFavorite").checked=false;
-        button.textContent="Salvar anotação";
+        resetNote();
         renderNotes();
         const message=uploadErrors.length
           ?"Anotação salva, mas alguns anexos não foram enviados: "+uploadErrors.join("; ")
@@ -150,6 +142,22 @@
       } finally {button.disabled=false;}
     });
     $("csNoteList")?.addEventListener("click",async e=>{
+      const fileButton=e.target.closest("[data-note-attachment]");
+      if(fileButton){
+        const note=read(KEYS.notes,[]).find(n=>String(n.id)===fileButton.dataset.noteAttachment);
+        const file=note?.attachments?.[Number(fileButton.dataset.fileIndex)];
+        if(!file)return;
+        const target=window.open("about:blank","_blank");
+        if(target)target.opener=null;
+        try{
+          const url=await window.comfortGetAttachmentUrl(file);
+          if(!url)throw Error("Arquivo indisponível");
+          if(!target)throw Error("Permita abrir uma nova aba para ver o anexo.");
+          if(url.startsWith("data:")){const res=await fetch(url);target.location.replace(URL.createObjectURL(await res.blob()));}
+          else target.location.replace(url);
+        }catch(error){target?.close();setInlineStatus("csNoteStatus",error.message,"error");}
+        return;
+      }
       const button=e.target.closest("[data-note-delete],[data-note-edit],[data-note-favorite],[data-note-duplicate]");
       if(!button)return;
       const id=button.dataset.noteDelete||button.dataset.noteEdit||button.dataset.noteFavorite||button.dataset.noteDuplicate;
@@ -158,7 +166,9 @@
       if(!target)return;
       if(button.hasAttribute("data-note-edit")){
         editingNoteId=target.id;
+        if(![...$("csNoteSubject").options].some(o=>o.value===target.subject))$("csNoteSubject").add(new Option(target.subject,target.subject));
         $("csNoteSubject").value=target.subject||subjects[0];
+        $("csNoteFolder").value=target.folder||"";$("csNoteCancel").hidden=false;
         $("csNoteTitle").value=target.title||"";
         $("csNoteEditor").innerHTML=sanitizeNoteHTML(target.content||"");
         $("csNoteFavorite").checked=Boolean(target.favorite);
@@ -169,7 +179,9 @@
       }
       let next;
       if(button.hasAttribute("data-note-delete")){
+        if(!confirm("Apagar esta anotação?"))return;
         next=rows.filter(n=>String(n.id)!==String(id));
+        if(String(editingNoteId)===String(id))resetNote();
         setInlineStatus("csNoteStatus","Anotação apagada.","success");
       }else if(button.hasAttribute("data-note-favorite")){
         next=rows.map(n=>String(n.id)===String(id)?{...n,favorite:!n.favorite,updatedAt:new Date().toISOString()}:n);
@@ -179,7 +191,7 @@
       }
       write(KEYS.notes,next);renderNotes();
       try{await saveCloud(KEYS.notes,next);}
-      catch(err){setInlineStatus("Alteração salva neste aparelho. A sincronização será retomada quando possível.","warning");}
+      catch(err){setInlineStatus("csNoteStatus","Alteração salva neste aparelho. A sincronização será retomada quando possível.","warning");}
     });
     $("csDeleteAllNotes")?.addEventListener("click",async()=>{
       const button=$("csDeleteAllNotes");
@@ -197,9 +209,23 @@
     }
   }
   function renderNotes(){
-    const el=$("csNoteList");if(!el)return;const rows=read(KEYS.notes).slice().reverse();
-    el.innerHTML=rows.length?rows.map(n=>`<article class="official-row official-note-row"><div class="official-note-main"><strong>${escapeHTML(n.favorite?"★ ":"")}${escapeHTML(n.title)}</strong><small>${escapeHTML(n.subject)} · ${new Date(n.updatedAt).toLocaleDateString("pt-BR")} · ${n.attachments?.length||0} anexo(s)</small><p>${escapeHTML(String(n.content||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,180))}</p></div><div class="official-note-actions-list"><button type="button" data-note-edit="${escapeHTML(n.id)}">Editar</button><button type="button" data-note-favorite="${escapeHTML(n.id)}">${n.favorite?"Desfavoritar":"Favoritar"}</button><button type="button" data-note-duplicate="${escapeHTML(n.id)}">Duplicar</button><button type="button" class="official-danger" data-note-delete="${escapeHTML(n.id)}">Apagar</button></div></article>`).join(""):"<div class='official-empty'><strong>Nenhuma anotação salva</strong><span>Suas anotações aparecerão aqui. Você poderá editar, favoritar, duplicar ou apagar cada uma.</span></div>";
-    const bulk=$("csDeleteAllNotes");if(bulk)bulk.disabled=!rows.length;
+    const el=$("csNoteList");if(!el||user()?.uid!==localStorage.getItem("comfortDataOwnerUid"))return;
+    const all=read(KEYS.notes,[]);if(!Array.isArray(all))return;
+    function options(id,values,label){
+      const select=$(id);if(!select)return;const old=select.value;
+      select.replaceChildren(new Option(label,""),...[...new Set(values)].filter(Boolean).sort((a,b)=>a.localeCompare(b,"pt-BR")).map(x=>new Option(x,x)));
+      if([...select.options].some(o=>o.value===old))select.value=old;
+    }
+    const folders=[...new Set(all.map(n=>n.folder).filter(Boolean))];
+    options("csNoteFolderFilter",folders,"Todas as pastas");
+    options("csNoteSubjectFilter",[...subjectNames(),...all.map(n=>n.subject)],"Todas as matérias");
+    if($("csNoteFolders"))$("csNoteFolders").replaceChildren(...folders.map(name=>{const o=document.createElement("option");o.value=name;return o;}));
+    const f=filters(), normalize=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+    const rows=all.filter(n=>(!f.subject||n.subject===f.subject)&&(!f.folder||n.folder===f.folder)&&(!f.favorites||n.favorite)&&(!f.query||normalize([n.title,n.subject,n.folder,String(n.content||"").replace(/<[^>]*>/g," ")].join(" ")).includes(normalize(f.query)))).sort((a,b)=>Number(Boolean(b.favorite))-Number(Boolean(a.favorite))||String(b.updatedAt).localeCompare(String(a.updatedAt)));
+    const preview=n=>escapeHTML(String(n.content||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,180));
+    el.innerHTML=rows.length?rows.map(n=>`<article class="official-row official-note-row"><div class="official-note-main"><strong>${n.favorite?"★ ":""}${escapeHTML(n.title)}</strong><small>${escapeHTML(n.subject)}${n.folder?" · "+escapeHTML(n.folder):""} · ${new Date(n.updatedAt).toLocaleDateString("pt-BR")}</small><p>${preview(n)}</p><div class="cs-attachment-list">${(Array.isArray(n.attachments)?n.attachments:[]).map((file,i)=>`<button type="button" class="small-button" data-note-attachment="${escapeHTML(n.id)}" data-file-index="${i}">${escapeHTML(file.name||"Anexo")}</button>`).join("")}</div></div><div class="official-note-actions-list"><button type="button" data-note-edit="${escapeHTML(n.id)}">Abrir / editar</button><button type="button" data-note-favorite="${escapeHTML(n.id)}">${n.favorite?"Desfavoritar":"Favoritar"}</button><button type="button" data-note-duplicate="${escapeHTML(n.id)}">Duplicar</button><button type="button" class="official-danger" data-note-delete="${escapeHTML(n.id)}">Apagar</button></div></article>`).join(""):"<p class='feature-empty'>Nenhuma anotação encontrada.</p>";
+    if($("csNoteCount"))$("csNoteCount").textContent=rows.length+" de "+all.length+" anotações";
+    if($("csDeleteAllNotes"))$("csDeleteAllNotes").disabled=!all.length;
   }
   async function initGroups(){
     const el=$("csGroups");
@@ -338,22 +364,6 @@
 
     await list();
   }
-  function initTheme(){
-    const profile=(()=>{try{return JSON.parse(localStorage.getItem("comfortProfile")||"{}")}catch{return {}}})();
-    const picker=$("appearanceMode");
-    const saved=localStorage.getItem("comfortTheme")||profile.theme||picker?.value||"auto";
-    function apply(mode){
-      const normalized=["auto","light","dark"].includes(mode)?mode:"auto";
-      const dark=normalized==="dark"||(normalized==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
-      document.documentElement.dataset.mode=dark?"dark":"light";
-      document.documentElement.dataset.modePreference=normalized;
-      localStorage.setItem("comfortTheme",normalized);
-      if(picker) picker.value=normalized;
-    }
-    apply(saved);
-    picker?.addEventListener("change",e=>apply(e.target.value));
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if((localStorage.getItem("comfortTheme")||"auto")==="auto")apply("auto");});
-  }
   function initProfileExtras(){
     const form=$("profileSettingsForm");
     if(!form || form.querySelector('[name="classroom"]')) return;
@@ -399,7 +409,7 @@
   function initBackup(){
     $("csExportBackup")?.addEventListener("click",()=>{
       const data={product:"ComfortStudy",formatVersion:1,exportedAt:new Date().toISOString(),data:{}};
-      const keys=["comfortProfile","comfortTasks","comfortExams","comfortNotices","comfortStudySeconds","comfortSubjectContents","comfortGrades","comfortStudyPlans","comfortFlashcards","comfortStudyDiary","comfortOfficialGrades","comfortOfficialNotes","comfortAppearance","comfortClassSchedule"];
+      const keys=window.comfortSyncKeys||[];
       keys.forEach(k=>{const raw=localStorage.getItem(k);if(raw!==null){try{data.data[k]=JSON.parse(raw)}catch{data.data[k]=raw}}});
       const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
       const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`comfortstudy-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);
@@ -410,7 +420,13 @@
       try{
         const parsed=JSON.parse(await file.text());if(parsed.product!=="ComfortStudy"||!parsed.data||typeof parsed.data!=="object")throw new Error("Arquivo não reconhecido.");
         if(!confirm("Restaurar esta cópia substituirá os dados locais correspondentes. Deseja continuar?"))return;
-        Object.entries(parsed.data).forEach(([k,v])=>{if(/^comfort[A-Za-z0-9]+$/.test(k))localStorage.setItem(k,JSON.stringify(v));});
+        const allowed=new Set(window.comfortSyncKeys||[]);
+        const fields=Object.entries(parsed.data).filter(([k])=>allowed.has(k));
+        if(!fields.length)throw Error("Nenhum dado de estudo reconhecido.");
+        const arrays=new Set(["comfortTasks","comfortExams","comfortNotices","comfortSubjects","comfortStudyPlans","comfortFlashcards","comfortGrades","comfortStudyDiary","comfortOfficialGrades","comfortOfficialNotes","comfortQuizQuestions","comfortQuizResults","comfortStudyReaderFiles","comfortClassSchedule"]);
+        const objects=new Set(["comfortTaskFiles","comfortStudyLog","comfortSubjectContents","comfortProfile","comfortAppearance","comfortPdfAnnotations","comfortStudySubjectLog","comfortReminderSettings"]);
+        for(const [k,v] of fields)if(arrays.has(k)&&(!Array.isArray(v)||v.some(x=>!x||typeof x!=="object"))||objects.has(k)&&(!v||typeof v!=="object"||Array.isArray(v)))throw Error("Dados inválidos em "+k+". Nenhuma alteração foi realizada.");
+        for(const [k,v] of fields)localStorage.setItem(k,JSON.stringify(v));
         notifyInline("Cópia restaurada neste dispositivo. Recarregue a página para atualizar todas as telas.");
         location.reload();
       }catch(err){notifyInline(err.message||"Não foi possível restaurar o backup.");}finally{e.target.value="";}
@@ -418,8 +434,10 @@
   }
   function init(){
     fillSubjects("csGradeSubject");fillSubjects("csCalcSubject");fillSubjects("csNoteSubject");
-    initGrades();initNotes();initGroups();initTheme();initProfileExtras();initInstitution();initPlanning();initBackup();
-    document.addEventListener("comfort-cloud-ready",()=>{initGrades();initNotes();initGroups();});
+    initGrades();initNotes();initProfileExtras();initPlanning();initBackup();
+    Promise.resolve(window.comfortCloudReady).then(()=>{initGroups();initInstitution();renderGrades();renderNotes();});
+    window.addEventListener("comfort-cloud-data",()=>{fillSubjects("csGradeSubject");fillSubjects("csCalcSubject");fillSubjects("csNoteSubject");renderGrades();renderNotes();});
+    window.addEventListener("comfort-data-updated",()=>{fillSubjects("csGradeSubject");fillSubjects("csCalcSubject");fillSubjects("csNoteSubject");renderGrades();renderNotes();});
     document.querySelectorAll('[data-page="boletim"]').forEach(a=>a.addEventListener("click",()=>renderGrades()));
     document.querySelectorAll('[data-page="caderno-avancado"]').forEach(a=>a.addEventListener("click",renderNotes));
   }
