@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://karin3e.github.io/confortystudy/sitemap.xml
